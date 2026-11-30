@@ -47,6 +47,7 @@ class KUREAdapter:
                 device=device,
                 batch_size=batch_size,
                 dtype=embedding_cfg.get("dtype", "float32"),
+                local_files_only=bool(embedding_cfg.get("local_files_only", False)),
             )
             actual_dim = profile.dimension
         else:

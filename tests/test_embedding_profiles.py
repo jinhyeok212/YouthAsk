@@ -55,6 +55,31 @@ class EmbeddingProfileTests(unittest.TestCase):
         self.assertEqual(calls[0], ["query: 청년 지원은?"])
         self.assertEqual(calls[1], ["지원 정책 본문"])
 
+    def test_local_files_only_is_forwarded_to_model_loader(self) -> None:
+        captured = {}
+
+        class FakeModel:
+            def get_embedding_dimension(self):
+                return 1024
+
+        def factory(model_name, **kwargs):
+            captured["model_name"] = model_name
+            captured.update(kwargs)
+            return FakeModel()
+
+        ProfiledEmbedder(
+            profile=PROFILES["snowflake_arctic_l_v2_ko"],
+            device="cpu",
+            batch_size=32,
+            local_files_only=True,
+            model_factory=factory,
+        )
+
+        self.assertTrue(captured["local_files_only"])
+        self.assertEqual(
+            captured["revision"], PROFILES["snowflake_arctic_l_v2_ko"].revision
+        )
+
     def test_kure_v3_uses_asymmetric_sentence_transformer_methods(self) -> None:
         calls = []
 

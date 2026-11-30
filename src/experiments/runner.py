@@ -145,7 +145,10 @@ def run_pipeline(config: dict) -> dict:
             index_info["collection_name"],
         )
 
-        logging.info("[5/6] Batch retrieval 시작")
+        logging.info(
+            "[5/6] Batch retrieval 시작: warmup_query_count=%s, measured_questions=all",
+            config.get("retrieval", {}).get("warmup_query_count", 0),
+        )
         retrieval_results = run_batch_retrieval(config, index_info)
         validate_retrieval_results(retrieval_results)
 
