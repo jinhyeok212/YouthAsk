@@ -256,6 +256,10 @@
             "float16",
             "bfloat16"
           ]
+        },
+        "local_files_only": {
+          "type": "boolean",
+          "description": "고정 revision을 로컬 Hugging Face 캐시에서만 불러오고 네트워크 확인을 하지 않는다."
         }
       }
     },
@@ -308,6 +312,11 @@
         "context_top_k": {
           "type": "integer",
           "minimum": 1
+        },
+        "warmup_query_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "공식 측정 전에 실행할 평가 질문 수. 워밍업 질문도 이후 전체 평가에서 다시 측정한다."
         }
       }
     },

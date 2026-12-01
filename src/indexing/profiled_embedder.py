@@ -18,6 +18,7 @@ class ProfiledEmbedder:
         device: str,
         batch_size: int,
         dtype: str = "float32",
+        local_files_only: bool = False,
         model_factory: Any = None,
     ) -> None:
         import torch
@@ -42,6 +43,7 @@ class ProfiledEmbedder:
             profile.model_name,
             revision=profile.revision,
             device=device,
+            local_files_only=local_files_only,
             model_kwargs={"torch_dtype": dtype_map[dtype]},
         )
         if hasattr(self.model, "get_embedding_dimension"):
