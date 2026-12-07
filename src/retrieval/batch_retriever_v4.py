@@ -40,22 +40,6 @@ def run_batch_retrieval(config: dict, index_info: dict, embedder=None) -> list[d
     k = int(config["retrieval"]["evaluation_max_k"])
     metric = config["index"]["distance_metric"]
 
-    warmup_query_count = int(config["retrieval"].get("warmup_query_count", 0))
-    if warmup_query_count < 0:
-        raise ValueError("retrieval.warmup_query_count는 0 이상이어야 합니다.")
-
-    # 워밍업은 공식 200문항 측정 전에 별도로 실행한다. 같은 질문을 이후
-    # 평가 루프에서 다시 측정하므로 질문 수와 품질 결과에는 영향을 주지 않는다.
-    # 워밍업 실패를 숨기면 속도 측정 조건이 깨지므로 즉시 중단한다.
-    for q in questions[:warmup_query_count]:
-        query = str(q["query"])
-        qvec = embedder.encode_queries([query])[0].tolist()
-        collection.query(
-            query_embeddings=[qvec],
-            n_results=min(k, collection.count()),
-            include=["metadatas", "documents", "distances"],
-        )
-
     output: list[dict] = []
     for q in questions:
         qid = str(q["query_id"])

@@ -90,33 +90,15 @@
 | exp_full_kure_200_section_500_ov120_v1 | 200 | 별도 워밍업 없음 | 24.3752 | 29.0869 | 48.5228 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_section_500_ov120_v1/retrieval_results.jsonl) |
 | exp_full_kure_200_section_800_ov0_v1 | 200 | 별도 워밍업 없음 | 19.6991 | 26.3949 | 33.4653 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_section_800_ov0_v1/retrieval_results.jsonl) |
 | exp_full_kure_200_fixed_800_ov120_v2 | 200 | 별도 워밍업 없음 | 16.1796 | 17.0281 | 132.7094 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
-| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 14.8872 | 21.3059 | 29.4710 | RTX4060 / CUDA | [원본](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
-| exp_full_kure_v3_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 37.3352 | 33.3672 | 1312.4923 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
-| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2 | 200 | 5문항 별도 워밍업 | 474.2142 | 660.7759 | 934.5842 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
-| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3 | 200 | 5문항 별도 워밍업 | 480.6253 | 560.4950 | 911.2607 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/retrieval_results.jsonl) |
-| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4 | 200 | 5문항 별도 워밍업 | 511.9726 | 671.0287 | 1015.3221 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/retrieval_results.jsonl) |
-| exp_full_kure_v3_200_fixed_800_ov120_v2 | 200 | 5문항 별도 워밍업 | 1480.7239 | 2198.8950 | 4924.5075 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
-| exp_full_kure_v3_200_fixed_800_ov120_v3 | 200 | 5문항 별도 워밍업 | 1290.0523 | 2010.8887 | 2769.7453 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/retrieval_results.jsonl) |
-| exp_full_kure_v3_200_fixed_800_ov120_v4 | 200 | 5문항 별도 워밍업 | 1255.8404 | 1747.7007 | 2303.3432 | Intel Core i5-1035G4 CPU / 8 logical | [원본](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/retrieval_results.jsonl) |
 
-시간 측정 범위는 질문 임베딩 시작부터 Vector DB 응답 반환 완료까지다. Context 계산은 이 시간에 포함되지 않는다. 위 실행은 모두 워밍업이 없으므로 진단용 원본으로 보존하며, 모델·청킹의 속도 우열을 확정하는 대표값으로 사용하지 않는다. 특히 KURE-v3는 첫 요청 지연의 영향으로 최대 1312.4923ms가 기록되어 평균이 p95보다 큰 단일 실행이다.
-
-이 표는 구 평가셋 `final_47` 산출물을 제외하고 `eval_200_v1`의 200문항 실행만 사용한다. 현재 모델 비교 행은 동일한 fixed/800/120, Top-5, 3,462개 청크 조건이다. v1은 RTX4060/CUDA 단일 실행이고 v2~v4는 동일 CPU 반복 실행이므로 두 장비의 시간값을 직접 비교하지 않는다. CPU 반복 환경은 Python 3.10.11, sentence-transformers 6.1.0, torch 2.14.1 CPU, transformers 5.19.0이다. Snowflake의 CPU 반복 품질은 반복 내에서 동일하지만 GPU v1과 일부 지표가 소폭 달라, 장비·라이브러리 환경을 고정하지 않은 품질 재현으로 해석하지 않는다.
+시간 측정 범위는 질문 임베딩~DB응답이다. Context 계산은 이 시간에 포함되지 않는다. 워밍업 없는 측정이므로 속도 우열과 Context 기능의 실행시간 영향을 단정하지 않는다.
 
 ## 5. 반복 측정 요약 — 현수·예지
 
-| 계획 ID·조건 | 연결 실제 실행 ID 목록 | 정상 반복 수 | 대표 평균(ms) | 대표 p95(ms) | 실행별 p95 최소~최대(ms) | 품질 일관성 | 제외 실행·사유 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| B01 / KURE-v1 / section800/120 / 워밍업 없음 | exp_full_kure_200_v1, exp_full_kure_200_context_v1 | 2 | 미확정 — 참고 중앙값 24.4343 | 미확정 — 참고 중앙값 30.0292 | 29.9328~30.1256 | 동일 — 200문항 Top-5 순위·Hit/MRR 동일 | 없음. 단, Context 활성화 조건 차이와 반복 수 부족으로 대표값 미확정 |
-| C01·M01 / KURE-v1 / fixed800/120 / 워밍업 없음 | exp_full_kure_200_fixed_800_ov120_v1, exp_full_kure_200_fixed_800_ov120_v2 | 2 | 미확정 — 참고 중앙값 16.2570 | 미확정 — 참고 중앙값 18.2274 | 17.0281~19.4267 | 동일 — 200문항 Top-5·품질 지표 동일 | 없음. 반복 수 부족으로 대표값 미확정 |
-| C02 / KURE-v1 / section500/120 / 워밍업 없음 | exp_full_kure_200_section_500_ov120_v1 | 1 | 미확정 | 미확정 | 29.0869 — 단일 실행 | 미확인 — 반복 없음 | 없음. 워밍업 동일조건 3회 필요 |
-| C03 / KURE-v1 / section800/0 / 워밍업 없음 | exp_full_kure_200_section_800_ov0_v1 | 1 | 미확정 | 미확정 | 26.3949 — 단일 실행 | 미확인 — 반복 없음 | 없음. 워밍업 동일조건 3회 필요 |
-| M02 / Snowflake Arctic L v2.0 KO / fixed800/120 / 워밍업 없음 | exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1 | 1 | 미확정 | 미확정 | 21.3059 — 단일 실행 | 미확인 — 반복 없음 | 없음. 워밍업 동일조건 3회 필요 |
-| M03 / KURE-v3 / fixed800/120 / 워밍업 없음 | exp_full_kure_v3_200_fixed_800_ov120_v1 | 1 | 미확정 | 미확정 | 33.3672 — 단일 실행 | 미확인 — 반복 없음 | 없음. 첫 요청 최대 1312.4923ms 포함; 워밍업 동일조건 3회 필요 |
-| M02 / Snowflake Arctic L v2.0 KO / fixed800/120 / CPU / 워밍업5 | exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2, exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3, exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4 | 3 | 480.6253 | 660.7759 | 560.4950~671.0287 | 차이 확인 완료 — 품질 지표 동일. `oy_eval200_new_0002`의 5위에서 동일 거리 청크가 교체됨 | 없음 |
-| M03 / KURE-v3 / fixed800/120 / CPU / 워밍업5 | exp_full_kure_v3_200_fixed_800_ov120_v2, exp_full_kure_v3_200_fixed_800_ov120_v3, exp_full_kure_v3_200_fixed_800_ov120_v4 | 3 | 1290.0523 | 2010.8887 | 1747.7007~2198.8950 | 차이 확인 완료 — 품질 지표 동일. `oy_eval_repair_q0024`의 5위에서 동일 거리 청크가 교체됨 | 없음 |
-
-속도가 후보 선택에 영향을 주므로 모델 비교 후보별로 `warmup_query_count`를 동일하게 지정한 정상 실행을 최소 3회 확보한 뒤 대표 평균과 대표 p95를 확정한다. 대표값은 각각 실행별 평균과 p95의 중앙값이며, 오류 실행은 원본을 보존하되 이 표의 정상 반복에서 제외하고 사유를 기록한다. 새 실행 ID와 확인 절차는 [eval_200_v1 검색 시간 반복 측정 가이드](retrieval_timing_eval_200_runbook.md)를 따른다.
+| 계획 ID·조건 | 연결 실행 ID | 정상 검색 실행 수 | 대표 평균 | 대표 p95 | 품질 일관성 | 남은 조건 |
+| --- | --- | --- | --- | --- | --- | --- |
+| B01 / KURE section800/120 | exp_full_kure_200_v1, exp_full_kure_200_context_v1 | 2 | 미확정 | 미확정 | 200문항 Top-5 순위와 Hit/MRR 동일 | Context 설정은 다름. 워밍업 및 동일조건3회 속도측정 필요 |
+| C01·M01 / KURE fixed800/120 | exp_full_kure_200_fixed_800_ov120_v1, exp_full_kure_200_fixed_800_ov120_v2 | 2 | 미확정 | 미확정 | 200문항 Top-5 및 품질 지표 동일 여부는 검증 보고서 참조 | 별도 워밍업·동일조건3회 속도측정 필요 |
 
 ## 이후 단계
 
