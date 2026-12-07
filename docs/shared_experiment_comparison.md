@@ -80,18 +80,32 @@
 
 같은 Index를 재사용했다. 이전 용량 측정값을 새로 측정한 값처럼 기록하지 않는다.
 
-## 4-2. 검색 시간 — 현수
+## 4-2. 검색 시간 — 실행별 원본
 
-| 실제 실행 ID | 측정 질문 수 | 워밍업 | 평균(ms) | p95(ms) | 최대(ms) | 장비 | 질문별 원본 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| exp_full_kure_200_v1 | 200 | 별도 워밍업 없음 | 23.5478 | 30.1256 | 60.4364 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_v1/retrieval_results.jsonl) |
-| exp_full_kure_200_context_v1 | 200 | 별도 워밍업 없음 | 25.3207 | 29.9328 | 149.9605 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_context_v1/retrieval_results.jsonl) |
-| exp_full_kure_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 16.3344 | 19.4267 | 41.3765 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
-| exp_full_kure_200_section_500_ov120_v1 | 200 | 별도 워밍업 없음 | 24.3752 | 29.0869 | 48.5228 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_section_500_ov120_v1/retrieval_results.jsonl) |
-| exp_full_kure_200_section_800_ov0_v1 | 200 | 별도 워밍업 없음 | 19.6991 | 26.3949 | 33.4653 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_section_800_ov0_v1/retrieval_results.jsonl) |
-| exp_full_kure_200_fixed_800_ov120_v2 | 200 | 별도 워밍업 없음 | 16.1796 | 17.0281 | 132.7094 | RTX4060 / CUDA | [원본](../experiments/exp_full_kure_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
+**작성 현수**
 
-시간 측정 범위는 질문 임베딩~DB응답이다. Context 계산은 이 시간에 포함되지 않는다. 워밍업 없는 측정이므로 속도 우열과 Context 기능의 실행시간 영향을 단정하지 않는다.
+- 전체 요약
+
+  측정 범위는 **질문 임베딩 시작부터 Vector DB 검색 응답 반환 완료까지**다. 이번에 추가한 CPU 반복 실행 6건은 평가 전 5문항을 별도로 워밍업한 후 전체 평가 질문 200개를 다시 측정했다. 검색 후 평가 지표 계산 시간은 제외했다. 6건 모두 기존 3,462개 레코드의 Index를 재사용했으며 질문별 실행 오류는 0건이었다.
+
+| 실제 실행 ID | 측정 질문 수 | 워밍업 조건 | 검색 평균(ms) | 검색 p95(ms) | 검색 최대(ms) | 실제 device·장비 | 환경·질문별 시간 링크 |
+| --- | ---: | --- | ---: | ---: | ---: | --- | --- |
+| exp_full_kure_200_v1 | 200 | 별도 워밍업 없음 | 23.5478 | 30.1256 | 60.4364 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_v1/retrieval_results.jsonl) |
+| exp_full_kure_200_context_v1 | 200 | 별도 워밍업 없음 | 25.3207 | 29.9328 | 149.9605 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_context_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_context_v1/retrieval_results.jsonl) |
+| exp_full_kure_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 16.3344 | 19.4267 | 41.3765 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_fixed_800_ov120_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
+| exp_full_kure_200_section_500_ov120_v1 | 200 | 별도 워밍업 없음 | 24.3752 | 29.0869 | 48.5228 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_section_500_ov120_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_section_500_ov120_v1/retrieval_results.jsonl) |
+| exp_full_kure_200_section_800_ov0_v1 | 200 | 별도 워밍업 없음 | 19.6991 | 26.3949 | 33.4653 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_section_800_ov0_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_section_800_ov0_v1/retrieval_results.jsonl) |
+| exp_full_kure_200_fixed_800_ov120_v2 | 200 | 별도 워밍업 없음 | 16.1796 | 17.0281 | 132.7094 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_200_fixed_800_ov120_v2/environment.json) / [질문별 시간](../experiments/exp_full_kure_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
+| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 14.8872 | 21.3059 | 29.4710 | RTX4060 / CUDA | [환경](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1/environment.json) / [질문별 시간](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
+| exp_full_kure_v3_200_fixed_800_ov120_v1 | 200 | 별도 워밍업 없음 | 37.3352 | 33.3672 | 1312.4923 | RTX4060 / CUDA | [환경](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v1/environment.json) / [질문별 시간](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v1/retrieval_results.jsonl) |
+| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2 | 200 | 5문항 별도 워밍업 | 474.2142 | 660.7759 | 934.5842 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/environment.json) / [질문별 시간](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
+| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3 | 200 | 5문항 별도 워밍업 | 480.6253 | 560.4950 | 911.2607 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/environment.json) / [질문별 시간](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/retrieval_results.jsonl) |
+| exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4 | 200 | 5문항 별도 워밍업 | 511.9726 | 671.0287 | 1015.3221 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/environment.json) / [질문별 시간](../experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/retrieval_results.jsonl) |
+| exp_full_kure_v3_200_fixed_800_ov120_v2 | 200 | 5문항 별도 워밍업 | 1480.7239 | 2198.8950 | 4924.5075 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/environment.json) / [질문별 시간](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/retrieval_results.jsonl) |
+| exp_full_kure_v3_200_fixed_800_ov120_v3 | 200 | 5문항 별도 워밍업 | 1290.0523 | 2010.8887 | 2769.7453 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/environment.json) / [질문별 시간](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/retrieval_results.jsonl) |
+| exp_full_kure_v3_200_fixed_800_ov120_v4 | 200 | 5문항 별도 워밍업 | 1255.8404 | 1747.7007 | 2303.3432 | Intel Core i5-1035G4 CPU / 8 logical processors | [환경](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/environment.json) / [질문별 시간](../experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/retrieval_results.jsonl) |
+
+기존 GPU 실행은 별도 워밍업 없이 측정했으므로 최근 CPU 반복 실행과 시간값을 직접 비교하지 않는다. 오류 실행의 시간은 진단용으로 표시하며, 시간을 측정하지 않았거나 비교할 수 없으면 사유를 적는다.
 
 ## 5. 반복 측정 요약 — 현수·예지
 
