@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE",
+  "new_runs": 20,
+  "previous_new_runs": 30,
+  "total_new_runs": 50,
+  "unique_conditions": 10,
+  "measured_query_executions_new_kure_v1": 4000,
+  "preserved_files_verified": 536,
+  "changed_preserved_files": [],
+  "all_dataset_chunk_evaluation_hashes_unchanged": true,
+  "logical_index_versions_unchanged": true,
+  "reconstructed_physical_indexes": 4,
+  "search_failures": 0,
+  "all_50_new_runs_environment_equal": true,
+  "within_new_pass_top5_changes": 0,
+  "within_new_pass_query_quality_changes": 0,
+  "related_tests": "12 passed: index resolver, index model loading cleanup, experiment metrics, evaluation input validation"
+}

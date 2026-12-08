@@ -1,0 +1,30 @@
+{
+  "manifest_schema_version": "2.0",
+  "index_version": "index_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+  "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+  "collection_name": "ontong_youth_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+  "signature": {
+    "index_version": "index_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+    "dataset_version": "ontong_youth_full_v1",
+    "preprocessing_version": "prep_v1",
+    "dataset_sha256": "99ac3eba5a1f79ad62842a5aff973cb69dd236d8dac63974ef87c70f8240e044",
+    "chunking_version": "section_heading_500_ov120_v1",
+    "chunk_size": 500,
+    "chunk_overlap": 120,
+    "chunk_target_field": "retrieval_text",
+    "chunk_sha256": "3c0474e63f03dec757f25310eb262c64535a68db7b33cb725f4ecec157a6e7e8",
+    "chunk_count": 26059,
+    "embedding_model": "dragonkue/snowflake-arctic-embed-l-v2.0-ko",
+    "embedding_revision": "55ec6e9358a56d56af759bc8372e970caf8c305f",
+    "embedding_dimension": 1024,
+    "embedding_normalize": true,
+    "embedding_device": "auto",
+    "embedding_dtype": "float32",
+    "embedding_batch_size": 32,
+    "db_batch_size": 256,
+    "distance_metric": "cosine"
+  },
+  "index_count": 26059,
+  "build_time_seconds": 209.5765,
+  "reused": false
+}
