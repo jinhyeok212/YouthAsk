@@ -1,0 +1,287 @@
+{
+  "protocol": {
+    "measured_passes_per_available_condition": 5,
+    "warmup": "one full 200-query pass per condition, saved separately, excluded",
+    "timing_scope": "query embedding + Chroma query (existing production retriever)",
+    "question_order": "existing evaluation file order, identical in every pass",
+    "model_lifecycle": "one model load per embedding configuration, reused across passes",
+    "index_policy": "existing matching index only; never rebuild",
+    "interpretation": "warm steady-state sequential runs, not independent index builds or new evaluation samples"
+  },
+  "conditions": [
+    {
+      "baseline_id": "exp_full_kure_200_context_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_context_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_fixed_800_ov120_v2",
+      "source_config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v2.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "fixed_800_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_fixed_800_ov120_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_500_ov120_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_500_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_500_ov120_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_800_ov0_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov0_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_800_ov0_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_v3_200_fixed_800_ov120_v1",
+      "source_config": "configs\\experiments\\exp_model_kure_v3_eval200.yaml",
+      "model": "nlpai-lab/KURE-v3",
+      "chunking": "fixed_800_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v2",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v3",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v4",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v5",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v6",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_fixed_800_ov120_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "baseline_id": "exp_full_kure_v3_200_section_500_ov120_v1",
+      "source_config": "configs\\experiments\\exp_model_kure_v3_section500_eval200.yaml",
+      "model": "nlpai-lab/KURE-v3",
+      "chunking": "section_heading_500_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_500_ov120_v2",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_500_ov120_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_500_ov120_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_500_ov120_v3",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_500_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_500_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_500_ov120_v4",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_500_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_500_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_500_ov120_v5",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_500_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_500_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_500_ov120_v6",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_500_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_500_ov120_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "baseline_id": "exp_full_kure_v3_200_section_800_ov0_v1",
+      "source_config": "configs\\experiments\\exp_model_kure_v3_section800_ov0_eval200.yaml",
+      "model": "nlpai-lab/KURE-v3",
+      "chunking": "section_heading_800_ov0_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_800_ov0_v2",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_800_ov0_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_800_ov0_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_800_ov0_v3",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_800_ov0_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_800_ov0_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_800_ov0_v4",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_800_ov0_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_800_ov0_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_800_ov0_v5",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_800_ov0_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_800_ov0_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_v3_200_section_800_ov0_v6",
+          "config": "configs\\experiments\\exp_full_kure_v3_200_section_800_ov0_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_v3_200_section_800_ov0_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1",
+      "source_config": "configs\\experiments\\exp_model_snowflake_arctic_l_v2_ko_eval200.yaml",
+      "model": "dragonkue/snowflake-arctic-embed-l-v2.0-ko",
+      "chunking": "fixed_800_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v5",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v6",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+      "source_config": "configs\\experiments\\exp_model_snowflake_arctic_l_v2_ko_section500_eval200.yaml",
+      "model": "dragonkue/snowflake-arctic-embed-l-v2.0-ko",
+      "chunking": "section_heading_500_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v2",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v2"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v3",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v4",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v5",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v6",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v1",
+      "source_config": "configs\\experiments\\exp_model_snowflake_arctic_l_v2_ko_section800_ov0_eval200.yaml",
+      "model": "dragonkue/snowflake-arctic-embed-l-v2.0-ko",
+      "chunking": "section_heading_800_ov0_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v2",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v2"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v3",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v3"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v4",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v4"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v5",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v5"
+        },
+        {
+          "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v6",
+          "config": "configs\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v6"
+        }
+      ],
+      "status": "SUCCESS"
+    }
+  ]
+}

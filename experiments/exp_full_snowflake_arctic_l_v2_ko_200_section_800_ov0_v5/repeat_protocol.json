@@ -1,0 +1,12 @@
+{
+  "measured_passes_per_available_condition": 5,
+  "warmup": "one full 200-query pass per condition, saved separately, excluded",
+  "timing_scope": "query embedding + Chroma query (existing production retriever)",
+  "question_order": "existing evaluation file order, identical in every pass",
+  "model_lifecycle": "one model load per embedding configuration, reused across passes",
+  "index_policy": "existing matching index only; never rebuild",
+  "interpretation": "warm steady-state sequential runs, not independent index builds or new evaluation samples",
+  "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v1",
+  "measured_pass": 4,
+  "warmup_file": "experiments\\repeated_retrieval_eval_200_v1\\exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v1_warmup.jsonl"
+}

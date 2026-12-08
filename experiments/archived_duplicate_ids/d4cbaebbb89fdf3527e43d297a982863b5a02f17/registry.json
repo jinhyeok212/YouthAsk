@@ -1,0 +1,511 @@
+{
+  "reason": "Different CPU and GPU executions used the same experiment ID on separate branches",
+  "policy": "Existing CPU result paths retained; GPU commit and byte-identical artifacts preserved without relabeling completed runs",
+  "archive_is_a_new_experiment": false,
+  "runs": [
+    {
+      "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v2",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/experiment_config.yaml",
+          "git_blob": "7b2d198382bfd49b1eff2d2e02bf6bee82941dcd",
+          "sha256": "086ae2c20b9c648def151d17c6973e81941b042d5ed7932d7fe6146bba3b4393"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/experiment_manifest.json",
+          "git_blob": "f4e3bf15813b2b5662f4db773f5bc6c9c0e7dc00",
+          "sha256": "678a1f2877bcaaf926f5b806b13bfb21fee9ea58f6d4340c07ff0d93f309b4ff"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/failure_cases.csv",
+          "git_blob": "c50f1d02769c3fe332fb5d84a100478828e8e311",
+          "sha256": "8e1b59135e44cabed0106d7f95a6e6249c98cd8a510dcf79635a3b1cc520a5f0"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/index_manifest.json",
+          "git_blob": "20f0cb15645e914538477bc88f178be3948cbfe5",
+          "sha256": "d68b3b9aba13a90487daaf434d67f06bc8cdf11f8e877f477ebf9943e1663d2b"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/metrics_by_query.jsonl",
+          "git_blob": "b15e489de55743763836791f596547e1ee0a458a",
+          "sha256": "83fc9193f220faf74d11beb6f69c5dedd367c174910da2e5b8d9d1e310569332"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/metrics_summary.json",
+          "git_blob": "31698e05a8e73af1ffddaed57673c8c6ce679457",
+          "sha256": "8bdfd674b6937f0ae6bc3a2b38f6df789b3f3d2f92154debbf8c257ba5ce4ad4"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/repeat_protocol.json",
+          "git_blob": "4726a736d5e8e6d8a6103b0156979a19e711e67f",
+          "sha256": "7edc374773f1404714905349c0d4f7dc7b703f98be748ef59c9ff7e1048b0fae"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/resolved_config.json",
+          "git_blob": "ffcbc941127bd0b7e6e46db100d12a885031329f",
+          "sha256": "606671a997d0311b4b6181e614ed8cd4fa0a271171d4ddc25a191c02b5469006"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/retrieval_results.jsonl",
+          "git_blob": "5e40f9c8b24309061771b3c01d2ba2efacba73c7",
+          "sha256": "b8c323ccf0b046082c26665c1e32a10896926927457cd9af576fcd36c9cf5320"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2/traces.jsonl",
+          "git_blob": "5e40f9c8b24309061771b3c01d2ba2efacba73c7",
+          "sha256": "b8c323ccf0b046082c26665c1e32a10896926927457cd9af576fcd36c9cf5320"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2.yaml",
+          "git_blob": "7b2d198382bfd49b1eff2d2e02bf6bee82941dcd",
+          "sha256": "086ae2c20b9c648def151d17c6973e81941b042d5ed7932d7fe6146bba3b4393"
+        }
+      ]
+    },
+    {
+      "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v3",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/experiment_config.yaml",
+          "git_blob": "d94ec2f774036caaa97300629f8995d005176845",
+          "sha256": "0732e26c7eb928a3f59a7be6a821add72b8400e2afcf78d22d95d7fc3901d42f"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/experiment_manifest.json",
+          "git_blob": "dee62ee790c24124d81f9801e02f6faf3fb47d9e",
+          "sha256": "478fa8c667bcc3f833ab68ee9bc963b66fda25840ce1697315b383e19185dee0"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/failure_cases.csv",
+          "git_blob": "4af8667d03f749be3a2b29f7a302a8cd5ae1b019",
+          "sha256": "114151d0f9ca5542631a7b0c9a06e60053fa35719449f45e1c5095bb07e0fd78"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/index_manifest.json",
+          "git_blob": "20f0cb15645e914538477bc88f178be3948cbfe5",
+          "sha256": "d68b3b9aba13a90487daaf434d67f06bc8cdf11f8e877f477ebf9943e1663d2b"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/metrics_by_query.jsonl",
+          "git_blob": "730335b4572f18cfe2ce4642f189bfde16aa01a2",
+          "sha256": "649a89ef41d6f7557d48770b9ca8f60d6f51d38bd363c74996264f04fea8ffaf"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/metrics_summary.json",
+          "git_blob": "ecc3537af6ea4a304c8fa4f9c0c0a0ffc115e10e",
+          "sha256": "cf317d3c37cde7511e6d37fe0ed30162757db761bc44fa40aebbdc907b74a33d"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/repeat_protocol.json",
+          "git_blob": "4bfdb3f6086824c52bf3ffeecb314b53efb15cdb",
+          "sha256": "8405a5364888e73a4b5aca396c1fe29f25f96e30309bafba2aad7a671a3acccc"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/resolved_config.json",
+          "git_blob": "98a800e6a1af00d461d0fa634bb1634650bbe885",
+          "sha256": "a26e099fb0f9275c382b79392ef30eca77d86ed32544cec9ea4a224c7104605a"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/retrieval_results.jsonl",
+          "git_blob": "2257282be7cde7a6c5ad27989e118cba01cb67e2",
+          "sha256": "a2bcfaf4e752692e55d5ed6b2c64b9d5b3da8c925db7a7a515af96d080dc7bc9"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3/traces.jsonl",
+          "git_blob": "2257282be7cde7a6c5ad27989e118cba01cb67e2",
+          "sha256": "a2bcfaf4e752692e55d5ed6b2c64b9d5b3da8c925db7a7a515af96d080dc7bc9"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3.yaml",
+          "git_blob": "d94ec2f774036caaa97300629f8995d005176845",
+          "sha256": "0732e26c7eb928a3f59a7be6a821add72b8400e2afcf78d22d95d7fc3901d42f"
+        }
+      ]
+    },
+    {
+      "experiment_id": "exp_full_kure_v3_200_fixed_800_ov120_v4",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/experiment_config.yaml",
+          "git_blob": "efa1749dfd8893c8454662d0c5a7954c37cb9f54",
+          "sha256": "5e0cb9d2b86bb10abaf4ca8656ddd3cf8ece6d5724d5cdd52045fd77db1cb7ea"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/experiment_manifest.json",
+          "git_blob": "0c9253364c1961effc33a8826df2fd4ad93f66b6",
+          "sha256": "6849476ca6bca3e11704f2f061e8b4ce2573c331c90ae2402838bd7eafffc271"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/failure_cases.csv",
+          "git_blob": "3a1e104c114d4241b31e5f8728b9bd15980a0f79",
+          "sha256": "aa9de85a2fe89eaef36adadc6bce9b53eaea4b6a9f43536f98a4eaa9773aec39"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/index_manifest.json",
+          "git_blob": "20f0cb15645e914538477bc88f178be3948cbfe5",
+          "sha256": "d68b3b9aba13a90487daaf434d67f06bc8cdf11f8e877f477ebf9943e1663d2b"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/metrics_by_query.jsonl",
+          "git_blob": "81b47123516888204067c4e4847c3fe8f2341d1d",
+          "sha256": "32fdaf64c7ffd2f6ece4db03377411c5708e168a65c625964f02cbf1df8fc3e4"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/metrics_summary.json",
+          "git_blob": "ac9370b73cb5350fc09850c8bcfb48d1159d0498",
+          "sha256": "b23e32bf3a0e468e455ca2963eeda7deeddab99d72f71c74a164d35ad8c0c315"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/repeat_protocol.json",
+          "git_blob": "86f559df7e959ee04c6b7fa480f9eaafdb721616",
+          "sha256": "e2e7849647af413cdf4a5320b401ea7db82551e9eb6db3fa59f5760c327a36bf"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/resolved_config.json",
+          "git_blob": "3184e86676d614276edd059563bfdb541e07950d",
+          "sha256": "de1c7418d4e48230fa0bd01384335755213c3578e4505b28078e9f9d74f952f8"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/retrieval_results.jsonl",
+          "git_blob": "9989e7a75c3acabc787918b778b5bde3bb0039a5",
+          "sha256": "d3ef81c2a7ea366e72f23a747e6bee357fdb992777b7dc9be475c15bc676f17c"
+        },
+        {
+          "source_path": "experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4/traces.jsonl",
+          "git_blob": "9989e7a75c3acabc787918b778b5bde3bb0039a5",
+          "sha256": "d3ef81c2a7ea366e72f23a747e6bee357fdb992777b7dc9be475c15bc676f17c"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4.yaml",
+          "git_blob": "efa1749dfd8893c8454662d0c5a7954c37cb9f54",
+          "sha256": "5e0cb9d2b86bb10abaf4ca8656ddd3cf8ece6d5724d5cdd52045fd77db1cb7ea"
+        }
+      ]
+    },
+    {
+      "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/experiment_config.yaml",
+          "git_blob": "a2a20e8e78de30b3888b50276619c0c7ad430264",
+          "sha256": "040ea2d74d4248ee5689fa28b49a5d15c10bbb070a44cbd8e1a60596cdc83035"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/experiment_manifest.json",
+          "git_blob": "c565b0221c0f2c3d59f5769a75581543abb923c7",
+          "sha256": "4ab3bfed236f173da449e19f32c00af191444ecaf0cadf86c5d07e3950540743"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/failure_cases.csv",
+          "git_blob": "96eb2a43df53106a2871088febeab3216484dcf0",
+          "sha256": "8fd22198e25c5b0b2e9fc729897af4fd41733c40153a1d6354316fd3172455a7"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/index_manifest.json",
+          "git_blob": "2552f15cfe0999e0429a9d9d2f1a8be8ad0df907",
+          "sha256": "5d3fb9937ef542cab1821c517b0d8991dd38e83ef6a6c3fdc7f56784c5faf121"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/metrics_by_query.jsonl",
+          "git_blob": "8a8d1861ccd5800ad74aadb8f5491f65106f9182",
+          "sha256": "4ec12954e0af3f874da3994119538a00d1a7c7c86f14afcba4318c8a63dde5f6"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/metrics_summary.json",
+          "git_blob": "f3bd3ae679c0fbfe5a34d284fb20020be065a8e7",
+          "sha256": "1db6b48c186e119f4e3edc611bea7ad0e1d9616a6486d5a5d37c39587b2af629"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/repeat_protocol.json",
+          "git_blob": "4bead7ff03cec93e4358a18683372ac9022353b4",
+          "sha256": "74bbe2b31297962b5629204d099bf836a9ecaeb4eb3d7eb15a3b26ea60c1353d"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/resolved_config.json",
+          "git_blob": "12aa4314cf19534d4deed339e97df09bc1ebe4e9",
+          "sha256": "a76eb3a74bb8274e29a7a40f343d451920a9ae5a70749be25ac27cce90dc80d3"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/retrieval_results.jsonl",
+          "git_blob": "f467a5b59dfd485c33b0f24ec4c3d3dcfbd5636c",
+          "sha256": "130cb0ef5a29ee891eef32aded443768560eb135bdc492e2769346a6e0acc2f5"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2/traces.jsonl",
+          "git_blob": "f467a5b59dfd485c33b0f24ec4c3d3dcfbd5636c",
+          "sha256": "130cb0ef5a29ee891eef32aded443768560eb135bdc492e2769346a6e0acc2f5"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2.yaml",
+          "git_blob": "a2a20e8e78de30b3888b50276619c0c7ad430264",
+          "sha256": "040ea2d74d4248ee5689fa28b49a5d15c10bbb070a44cbd8e1a60596cdc83035"
+        }
+      ]
+    },
+    {
+      "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/experiment_config.yaml",
+          "git_blob": "ec526d853e93769ebacb2dd7fba23b24210deba3",
+          "sha256": "f8f9cc96175e3bc926539531612c3777fc17235aa15e0d28a9f7be9393d8009a"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/experiment_manifest.json",
+          "git_blob": "59a633cf1bcd65d32663f242afb6634400bd111e",
+          "sha256": "3416198618741639e1f1719750030d0e1bccb7812d1bc0b1c7aaab952a893acc"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/failure_cases.csv",
+          "git_blob": "c873a27df5b918388f5226446ba504eb97080e6f",
+          "sha256": "cf2de4b6c7798d7b76e06d0f274ab778c1babfcc4788139b937ab5c04a04eae9"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/index_manifest.json",
+          "git_blob": "2552f15cfe0999e0429a9d9d2f1a8be8ad0df907",
+          "sha256": "5d3fb9937ef542cab1821c517b0d8991dd38e83ef6a6c3fdc7f56784c5faf121"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/metrics_by_query.jsonl",
+          "git_blob": "fab1f141265557174203ff0f4243311850dc3fc9",
+          "sha256": "aea0fde10a1ff6b7e2dbb8c02f01339019e9425525f1aa5273f125c830e2d2f2"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/metrics_summary.json",
+          "git_blob": "929a84ad2b4a538ba7c8a1bd6b17c5a83300d7a6",
+          "sha256": "cb0f15c8ff6f3aac94ebc956ae52405eedb1dfac1820fde9efffaf04526380f3"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/repeat_protocol.json",
+          "git_blob": "c5b3c9ab08413c1bf55e5df59945a3b0fa25469e",
+          "sha256": "72727554b47db947511c3041e886abc34a8b38f9d2a13e916d5fc23db9abbced"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/resolved_config.json",
+          "git_blob": "6960aaa4843d2c4569c36feb7a6fb80c9c03e3d7",
+          "sha256": "4a64d6d60fbfe775c07500238f60993b5af3ed00546dfc4d12edeac245c52064"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/retrieval_results.jsonl",
+          "git_blob": "e60b4aa1e6b29229682841e8922b48eead4b9636",
+          "sha256": "06f2fe0a74efc39e91df83d81ff84eb256abd570bc0363415befdab474ceba28"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3/traces.jsonl",
+          "git_blob": "e60b4aa1e6b29229682841e8922b48eead4b9636",
+          "sha256": "06f2fe0a74efc39e91df83d81ff84eb256abd570bc0363415befdab474ceba28"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3.yaml",
+          "git_blob": "ec526d853e93769ebacb2dd7fba23b24210deba3",
+          "sha256": "f8f9cc96175e3bc926539531612c3777fc17235aa15e0d28a9f7be9393d8009a"
+        }
+      ]
+    },
+    {
+      "experiment_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4",
+      "canonical_source_commit": "4f404b1355f0bcc12fc0c9d1c5bd17a662baaa7f",
+      "canonical_result_dir": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4",
+      "canonical_device": "CPU",
+      "archived_source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+      "archived_device": "NVIDIA GeForce RTX 4060 / CUDA",
+      "archived_result_dir": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4",
+      "original_experiment_id_unchanged": true,
+      "archived_files": [
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/environment.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/environment.json",
+          "git_blob": "c9bd965959c63ec78dbdfeb45145b975ea8b4f11",
+          "sha256": "a497410834e241991e98208194d0a3aeff556ad8b4a5e48df016b3daa42b0c98"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/experiment_config.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/experiment_config.yaml",
+          "git_blob": "8f25448c2eaca1c0590d3334c2f2d4dee329c02c",
+          "sha256": "242dc4ad12ad5361cfeba868a254294374e9b8f6d76894127b8f2e6d7e7e6b91"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/experiment_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/experiment_manifest.json",
+          "git_blob": "45d5f9c4f231b2c943c4678649943564eeb2224b",
+          "sha256": "4b354ac32af857a9790597e810d645cc8e6bf003d7ab0cfb896bb04d99cfdf9a"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/failure_cases.csv",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/failure_cases.csv",
+          "git_blob": "edb6719aa4bef8d30263ca57709f99d9168ebf68",
+          "sha256": "94da2c8d2ef0b0852497be3ada1eb4660b56096e612acf5ae0f3860dfb57b3b6"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/index_manifest.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/index_manifest.json",
+          "git_blob": "2552f15cfe0999e0429a9d9d2f1a8be8ad0df907",
+          "sha256": "5d3fb9937ef542cab1821c517b0d8991dd38e83ef6a6c3fdc7f56784c5faf121"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/metrics_by_query.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/metrics_by_query.jsonl",
+          "git_blob": "3f2dbf6393b3e01687f91982268f4165ae57d8ea",
+          "sha256": "1dbf094b8d634d33d5890542499ce9ffdb74a1a0d8e9480705230cb0316ea963"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/metrics_summary.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/metrics_summary.json",
+          "git_blob": "6c558d80825f4779be870d2587310e2b20274ec4",
+          "sha256": "39cb2636f0e9b703454a8533bc4ec9601693401ddbc1e8c628846256998bd9ac"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/repeat_protocol.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/repeat_protocol.json",
+          "git_blob": "acaf08ce5502a660c84c25418e67547ec76c065f",
+          "sha256": "d4afcd8a990ae5d63edf96b9cac6b23efbb0288645115b4ea39fe4e53242f111"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/resolved_config.json",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/resolved_config.json",
+          "git_blob": "525a739acefb363324966cd567da4e0c3fb2997f",
+          "sha256": "a30c37ebd3c0f90440af0a55506df7ff0fbf84c073f06d22526da97960b2d838"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/retrieval_results.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/retrieval_results.jsonl",
+          "git_blob": "6cb00837f4e3577a1882cd872cf5040622c7b20e",
+          "sha256": "9915d1946c14d001e4d8d7da892794bfc34e7936747a810f6dbb54673b8edf4b"
+        },
+        {
+          "source_path": "experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/traces.jsonl",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4/traces.jsonl",
+          "git_blob": "6cb00837f4e3577a1882cd872cf5040622c7b20e",
+          "sha256": "9915d1946c14d001e4d8d7da892794bfc34e7936747a810f6dbb54673b8edf4b"
+        },
+        {
+          "source_path": "configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4.yaml",
+          "archive_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/configs/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4.yaml",
+          "git_blob": "8f25448c2eaca1c0590d3334c2f2d4dee329c02c",
+          "sha256": "242dc4ad12ad5361cfeba868a254294374e9b8f6d76894127b8f2e6d7e7e6b91"
+        }
+      ]
+    }
+  ]
+}

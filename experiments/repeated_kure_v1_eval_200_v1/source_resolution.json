@@ -1,0 +1,14 @@
+{
+  "source_commit": "d4cbaebbb89fdf3527e43d297a982863b5a02f17",
+  "historical_report_paths_are_source_commit_paths": true,
+  "unchanged_paths_resolve_from_repository_root": true,
+  "duplicate_id_gpu_paths": {
+    "exp_full_kure_v3_200_fixed_800_ov120_v2": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v2",
+    "exp_full_kure_v3_200_fixed_800_ov120_v3": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v3",
+    "exp_full_kure_v3_200_fixed_800_ov120_v4": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_kure_v3_200_fixed_800_ov120_v4",
+    "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v2",
+    "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v3",
+    "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/experiments/exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v4"
+  },
+  "registry_path": "experiments/archived_duplicate_ids/d4cbaebbb89fdf3527e43d297a982863b5a02f17/registry.json"
+}

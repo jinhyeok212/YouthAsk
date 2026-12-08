@@ -29,7 +29,7 @@ def input_paths(config: dict) -> dict[str, str]:
     }
 
 
-def verify_smoke(config_path: str | Path) -> dict:
+def verify_smoke(config_path: str | Path, *, allow_reused_index: bool = False) -> dict:
     import chromadb
 
     config = load_and_validate_config(config_path)
@@ -62,7 +62,9 @@ def verify_smoke(config_path: str | Path) -> dict:
     require(manifest['dataset']['document_count'] == len(data['documents']), 'Document count mismatch')
     for section, key in [('chunking', 'chunk_count'), ('index', 'index_count')]:
         require(manifest[section][key] == len(data['chunks']), f'{section} count mismatch')
-    require(manifest['index']['reused'] is False, 'Expected a new smoke index')
+    require(manifest['index']['reused'] is False or
+            (allow_reused_index and manifest['index']['reused'] is True),
+            'Expected a new smoke index; explicitly allow reuse to verify an existing index')
     require(manifest['evaluation']['validation']['question_count'] == len(expected),
             'Input-validation question count mismatch')
     chunk_map = {r['chunk_id']: r['document_id'] for r in data['chunks']}
@@ -85,6 +87,7 @@ def verify_smoke(config_path: str | Path) -> dict:
     report = {
         'status': 'PASS', 'experiment_id': config['experiment_id'], 'runner_status': 'SUCCESS',
         'counts': audit['sample_counts'], 'index_records': collection.count(),
+        'index_reused': manifest['index']['reused'],
         'retrieval_queries': len(retrieval), 'evaluation_queries': len(evaluated),
         'trace_queries': len(traces), 'runtime_errors': 0,
         'source_and_sample_hashes_unchanged': True, 'indexed_chunk_ids_exact_match': True,
@@ -102,8 +105,11 @@ def verify_smoke(config_path: str | Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True, help='Generated smoke config.yaml')
+    parser.add_argument('--allow-reused-index', action='store_true',
+                        help='Explicitly permit an existing index; all hash, ID, count, and artifact checks still apply')
     args = parser.parse_args()
-    print(json.dumps(verify_smoke(args.config), ensure_ascii=False, indent=2))
+    print(json.dumps(verify_smoke(args.config, allow_reused_index=args.allow_reused_index),
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

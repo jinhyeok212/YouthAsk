@@ -1,0 +1,12 @@
+{
+  "compared_query_executions": 6000,
+  "unique_baseline_changed_queries": 5,
+  "baseline_changed_query_executions": 25,
+  "changed_ranks": [
+    5
+  ],
+  "new_pass_rank_changes_vs_first_new_pass": 0,
+  "per_query_quality_or_fact_evidence_changes_vs_baseline": 0,
+  "cause": "not determined; distances are not tied in every changed case",
+  "relevant_test_result": "9 passed: test_batch_retrieval, test_experiment_metrics, test_evaluation_input_validation"
+}
