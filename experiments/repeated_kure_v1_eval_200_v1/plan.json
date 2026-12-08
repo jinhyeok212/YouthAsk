@@ -1,0 +1,225 @@
+{
+  "protocol": {
+    "measured_passes_per_available_condition": 5,
+    "warmup": "one full 200-query pass per condition, saved separately, excluded",
+    "timing_scope": "query embedding + Chroma query (existing production retriever)",
+    "question_order": "existing evaluation file order, identical in every pass",
+    "model_lifecycle": "one model load per embedding configuration, reused across passes",
+    "index_policy": "reconstruct absent indexes with unchanged logical versions; never replace existing indexes",
+    "interpretation": "warm steady-state sequential runs, not independent index builds or new evaluation samples"
+  },
+  "conditions": [
+    {
+      "baseline_id": "exp_full_kure_200_context_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_context_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_200_context_v2",
+          "config": "configs\\experiments\\exp_full_kure_200_context_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_context_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_context_v3",
+          "config": "configs\\experiments\\exp_full_kure_200_context_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_context_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_context_v4",
+          "config": "configs\\experiments\\exp_full_kure_200_context_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_context_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_context_v5",
+          "config": "configs\\experiments\\exp_full_kure_200_context_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_context_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_context_v6",
+          "config": "configs\\experiments\\exp_full_kure_200_context_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_context_v6"
+        }
+      ],
+      "index_reconstruction_required": true,
+      "status": "SUCCESS",
+      "index_reconstruction": {
+        "index_version": "index_full_kure_200_v1",
+        "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1",
+        "collection_name": "ontong_youth_full_kure_200_v1",
+        "reused": false,
+        "index_count": 25829,
+        "build_time_seconds": 242.5451,
+        "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1\\ontong_youth_full_kure_200_v1__manifest.json",
+        "reason": "Original physical index absent; user authorized reconstruction",
+        "historical_baseline_id": "exp_full_kure_200_context_v1",
+        "logical_index_version_unchanged": true,
+        "same_physical_index_as_historical_baseline": false
+      }
+    },
+    {
+      "baseline_id": "exp_full_kure_200_fixed_800_ov120_v2",
+      "source_config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v2.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "fixed_800_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_200_fixed_800_ov120_v3",
+          "config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_fixed_800_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_fixed_800_ov120_v4",
+          "config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_fixed_800_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_fixed_800_ov120_v5",
+          "config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_fixed_800_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_fixed_800_ov120_v6",
+          "config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_fixed_800_ov120_v6"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_fixed_800_ov120_v7",
+          "config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v7.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_fixed_800_ov120_v7"
+        }
+      ],
+      "index_reconstruction_required": true,
+      "status": "SUCCESS",
+      "index_reconstruction": {
+        "index_version": "index_full_kure_200_fixed_800_ov120_v1",
+        "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_fixed_800_ov120_v1",
+        "collection_name": "ontong_youth_full_kure_200_fixed_800_ov120_v1",
+        "reused": false,
+        "index_count": 3462,
+        "build_time_seconds": 115.4386,
+        "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_fixed_800_ov120_v1\\ontong_youth_full_kure_200_fixed_800_ov120_v1__manifest.json",
+        "reason": "Original physical index absent; user authorized reconstruction",
+        "historical_baseline_id": "exp_full_kure_200_fixed_800_ov120_v2",
+        "logical_index_version_unchanged": true,
+        "same_physical_index_as_historical_baseline": false
+      }
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_500_ov120_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_500_ov120_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_200_section_500_ov120_v2",
+          "config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_500_ov120_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_500_ov120_v3",
+          "config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_500_ov120_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_500_ov120_v4",
+          "config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_500_ov120_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_500_ov120_v5",
+          "config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_500_ov120_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_500_ov120_v6",
+          "config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_500_ov120_v6"
+        }
+      ],
+      "index_reconstruction_required": true,
+      "status": "SUCCESS",
+      "index_reconstruction": {
+        "index_version": "index_full_kure_200_section_500_ov120_v1",
+        "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_500_ov120_v1",
+        "collection_name": "ontong_youth_full_kure_200_section_500_ov120_v1",
+        "reused": false,
+        "index_count": 26059,
+        "build_time_seconds": 218.6952,
+        "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_500_ov120_v1\\ontong_youth_full_kure_200_section_500_ov120_v1__manifest.json",
+        "reason": "Original physical index absent; user authorized reconstruction",
+        "historical_baseline_id": "exp_full_kure_200_section_500_ov120_v1",
+        "logical_index_version_unchanged": true,
+        "same_physical_index_as_historical_baseline": false
+      }
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_800_ov0_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov0_v1",
+      "runs": [
+        {
+          "experiment_id": "exp_full_kure_200_section_800_ov0_v2",
+          "config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v2.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_800_ov0_v2"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_800_ov0_v3",
+          "config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v3.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_800_ov0_v3"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_800_ov0_v4",
+          "config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v4.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_800_ov0_v4"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_800_ov0_v5",
+          "config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v5.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_800_ov0_v5"
+        },
+        {
+          "experiment_id": "exp_full_kure_200_section_800_ov0_v6",
+          "config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v6.yaml",
+          "status": "SUCCESS",
+          "output_dir": "D:\\project\\team-project\\YouthAsk\\experiments\\exp_full_kure_200_section_800_ov0_v6"
+        }
+      ],
+      "index_reconstruction_required": true,
+      "status": "SUCCESS",
+      "index_reconstruction": {
+        "index_version": "index_full_kure_200_section_800_ov0_v1",
+        "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_800_ov0_v1",
+        "collection_name": "ontong_youth_full_kure_200_section_800_ov0_v1",
+        "reused": false,
+        "index_count": 25825,
+        "build_time_seconds": 677.732,
+        "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_800_ov0_v1\\ontong_youth_full_kure_200_section_800_ov0_v1__manifest.json",
+        "reason": "Original physical index absent; user authorized reconstruction",
+        "historical_baseline_id": "exp_full_kure_200_section_800_ov0_v1",
+        "logical_index_version_unchanged": true,
+        "same_physical_index_as_historical_baseline": false
+      }
+    }
+  ]
+}

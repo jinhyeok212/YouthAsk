@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "baseline_id": "exp_full_kure_v3_200_fixed_800_ov120_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 0
+    },
+    {
+      "baseline_id": "exp_full_kure_v3_200_section_500_ov120_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 20
+    },
+    {
+      "baseline_id": "exp_full_kure_v3_200_section_800_ov0_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 0
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_fixed_800_ov120_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 5
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_500_ov120_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 0
+    },
+    {
+      "baseline_id": "exp_full_snowflake_arctic_l_v2_ko_200_section_800_ov0_v1",
+      "inputs_and_index_versions_unchanged": true,
+      "quality_equal": true,
+      "changed_top5_count": 0
+    }
+  ],
+  "missing_conditions": [
+    {
+      "baseline_id": "exp_full_kure_200_context_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_context_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_fixed_800_ov120_v2",
+      "source_config": "configs\\experiments\\exp_full_kure_200_fixed_800_ov120_v2.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "fixed_800_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_fixed_800_ov120_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_500_ov120_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_500_ov120_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_500_ov120_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_500_ov120_v1"
+    },
+    {
+      "baseline_id": "exp_full_kure_200_section_800_ov0_v1",
+      "source_config": "configs\\experiments\\exp_full_kure_200_section_800_ov0_v1.yaml",
+      "model": "nlpai-lab/KURE-v1",
+      "chunking": "section_heading_800_ov0_v1",
+      "runs": [],
+      "status": "NOT_RUN",
+      "reason": "Existing index database/manifest absent; same-index repetition unavailable",
+      "expected_index": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_section_800_ov0_v1"
+    }
+  ],
+  "completed_run_count": 30,
+  "changed_existing_tracked_experiment_input_or_source_files": [],
+  "status": "AVAILABLE_CONDITIONS_VERIFIED_KURE_V1_NOT_RUN"
+}

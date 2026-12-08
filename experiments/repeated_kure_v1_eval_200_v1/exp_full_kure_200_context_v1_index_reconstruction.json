@@ -1,0 +1,13 @@
+{
+  "index_version": "index_full_kure_200_v1",
+  "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1",
+  "collection_name": "ontong_youth_full_kure_200_v1",
+  "reused": false,
+  "index_count": 25829,
+  "build_time_seconds": 242.5451,
+  "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1\\ontong_youth_full_kure_200_v1__manifest.json",
+  "reason": "Original physical index absent; user authorized reconstruction",
+  "historical_baseline_id": "exp_full_kure_200_context_v1",
+  "logical_index_version_unchanged": true,
+  "same_physical_index_as_historical_baseline": false
+}

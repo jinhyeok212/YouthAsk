@@ -1,0 +1,26 @@
+{
+  "measured_passes_per_available_condition": 5,
+  "warmup": "one full 200-query pass per condition, saved separately, excluded",
+  "timing_scope": "query embedding + Chroma query (existing production retriever)",
+  "question_order": "existing evaluation file order, identical in every pass",
+  "model_lifecycle": "one model load per embedding configuration, reused across passes",
+  "index_policy": "reconstruct absent indexes with unchanged logical versions; never replace existing indexes",
+  "interpretation": "warm steady-state sequential runs, not independent index builds or new evaluation samples",
+  "baseline_id": "exp_full_kure_200_context_v1",
+  "measured_pass": 1,
+  "warmup_file": "experiments\\repeated_kure_v1_eval_200_v1\\exp_full_kure_200_context_v1_warmup.jsonl",
+  "index_reconstruction": {
+    "index_version": "index_full_kure_200_v1",
+    "db_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1",
+    "collection_name": "ontong_youth_full_kure_200_v1",
+    "reused": false,
+    "index_count": 25829,
+    "build_time_seconds": 242.5451,
+    "manifest_path": "D:\\project\\team-project\\YouthAsk\\indexes\\chroma\\index_full_kure_200_v1\\ontong_youth_full_kure_200_v1__manifest.json",
+    "reason": "Original physical index absent; user authorized reconstruction",
+    "historical_baseline_id": "exp_full_kure_200_context_v1",
+    "logical_index_version_unchanged": true,
+    "same_physical_index_as_historical_baseline": false
+  },
+  "same_physical_index_as_historical_baseline": false
+}
