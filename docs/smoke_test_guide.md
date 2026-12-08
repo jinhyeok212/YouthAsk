@@ -95,6 +95,14 @@ smoke_checks/<run_id>/
 python scripts/verify_smoke.py --config smoke_checks/<run_id>/config.yaml
 ```
 
+인덱스 생성 후 검색 단계를 재시도하려면 기존 실행 설정을 별도 파일로 복사하고 새 `experiment_id`를 사용합니다. 인덱스 설정과 표본 입력은 그대로 유지해야 하며, Runner가 동일 signature의 기존 인덱스를 확인해 재사용합니다. 이 경우에만 다음처럼 재사용을 명시하여 검증합니다.
+
+```powershell
+python scripts/verify_smoke.py --config smoke_checks/<run_id>/resume.yaml --allow-reused-index
+```
+
+이 옵션은 새 인덱스 생성 여부 검사만 완화합니다. 원본·표본 해시, 실제 인덱스 ID·개수, 질문 누락·중복, 실행 오류, 저장된 Manifest 검사는 그대로 수행합니다. 보고서의 `index_reused`에도 재사용 여부를 기록합니다. 옵션을 생략하면 기존과 같이 새 인덱스만 통과합니다.
+
 실패한 실행 폴더는 진단용으로 남깁니다. 원인을 해결한 후 새 run_id로 실행하세요. 모델 캐시 부족 시 다운로드 가능한 환경에서 `--offline` 없이 실행하고, 입력 파일·qrels·ID 오류는 원본 자료 담당자와 확인합니다. 정답을 임의로 생성하지 않습니다.
 
 ## GitHub에 남길 파일
