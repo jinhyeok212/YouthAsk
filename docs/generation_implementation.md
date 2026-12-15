@@ -109,4 +109,4 @@ KURE-v3/fixed_800_ov120의 같은 Top-5 결과를 참조하는 K01(3개)/K02(5�
 
 검증: 신규 Generation 72개 및 기존 테스트를 포함한 총 285개 통과. 독립 Mock 1문항 성공. 실제 API·모델 선정·정식 Prompt·200문항 품질 평가·전체 Runner/Dashboard 연동은 후속 작업이다. 실행 명령은 이 문서의 설치와 실행 절을 참조한다.
 
-커밋·push·PR 생성·브랜치 병합은 이 작업에서 수행하지 않았다.
+Generation 개별 구현 결과는 feature/generation-openai 브랜치의 PR #36으로 제출하였으며, 현재 코드 리뷰 및 병합 검토 단계이다. 전체 Runner 통합과 실제 OpenAI API 검증은 후속 작업으로 진행한다.
