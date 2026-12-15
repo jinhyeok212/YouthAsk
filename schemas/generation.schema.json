@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YouthAsk Generation contract v1.0",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+    "nonempty": {"type": "string", "pattern": "\\S"},
+    "model": {"anyOf": [{"$ref": "#/$defs/nonempty"}, {"type": "null"}]},
+    "options": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "max_output_tokens": {"type": "integer", "minimum": 1},
+        "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+        "top_p": {"type": "number", "minimum": 0, "maximum": 1},
+        "reasoning_effort": {"enum": ["none", "minimal", "low", "medium", "high", "xhigh"]},
+        "text_verbosity": {"enum": ["low", "medium", "high"]}
+      }
+    },
+    "generation_config": {
+      "type": "object", "additionalProperties": false,
+      "required": ["options", "supported_options", "timeout_seconds", "max_retries"],
+      "properties": {
+        "options": {"$ref": "#/$defs/options"},
+        "supported_options": {"type": "array", "uniqueItems": true, "items": {"enum": ["max_output_tokens", "temperature", "top_p", "reasoning_effort", "text_verbosity"]}},
+        "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 300},
+        "max_retries": {"type": "integer", "minimum": 0, "maximum": 5}
+      }
+    },
+    "context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rank", "chunk_id", "document_id", "title", "url"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "chunk_id": {"$ref": "#/$defs/nonempty"},
+        "document_id": {"$ref": "#/$defs/nonempty"},
+        "title": {"type": ["string", "null"]},
+        "url": {"type": ["string", "null"]},
+        "text": {"$ref": "#/$defs/nonempty"}
+      }
+    },
+    "context_input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["query_id", "query", "retrieval_run_id", "contexts"],
+      "properties": {
+        "query_id": {"$ref": "#/$defs/nonempty"},
+        "query": {"$ref": "#/$defs/nonempty"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "contexts": {"type": "array", "maxItems": 5, "items": {"allOf": [{"$ref": "#/$defs/context"}, {"required": ["text"]}]}}
+      }
+    },
+    "prompt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["query_id", "messages", "prompt_version", "retrieval_run_id", "contexts"],
+      "properties": {
+        "query_id": {"$ref": "#/$defs/nonempty"},
+        "prompt_version": {"$ref": "#/$defs/nonempty"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "contexts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/context"}},
+        "messages": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["role", "content"],
+          "properties": {"role": {"enum": ["system", "developer", "user", "assistant"]}, "content": {"$ref": "#/$defs/nonempty"}}
+        }}
+      }
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["run_id", "experiment_id", "query_id", "messages", "model", "generation_config", "prompt_version", "retrieval_run_id", "contexts"],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/id"},
+        "experiment_id": {"$ref": "#/$defs/id"},
+        "query_id": {"$ref": "#/$defs/nonempty"},
+        "model": {"$ref": "#/$defs/model"},
+        "generation_config": {"$ref": "#/$defs/generation_config"},
+        "prompt_version": {"$ref": "#/$defs/nonempty"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "contexts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/context"}},
+        "messages": {"$ref": "#/$defs/prompt/properties/messages"}
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "run_id", "experiment_id", "query_id", "model", "requested_model", "provider", "is_mock", "generation_config", "prompt_version", "retrieval_run_id", "contexts", "answer", "input_tokens", "output_tokens", "generation_latency_ms", "response_id", "status", "error"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "run_id": {"$ref": "#/$defs/id"}, "experiment_id": {"$ref": "#/$defs/id"},
+        "query_id": {"$ref": "#/$defs/nonempty"},
+        "model": {"$ref": "#/$defs/model"}, "requested_model": {"$ref": "#/$defs/model"},
+        "provider": {"const": "openai"}, "is_mock": {"type": "boolean"},
+        "generation_config": {"$ref": "#/$defs/generation_config"},
+        "prompt_version": {"$ref": "#/$defs/nonempty"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "contexts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/context"}},
+        "answer": {"type": ["string", "null"]},
+        "partial_answer": {"$ref": "#/$defs/nonempty"},
+        "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "generation_latency_ms": {"type": "number", "minimum": 0},
+        "response_id": {"type": ["string", "null"]},
+        "status": {"enum": ["success", "error", "abstained"]},
+        "error": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["code", "message", "retryable"], "properties": {
+          "code": {"$ref": "#/$defs/nonempty"}, "message": {"$ref": "#/$defs/nonempty"}, "retryable": {"type": "boolean"}
+        }}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "success"}}}, "then": {"properties": {"answer": {"$ref": "#/$defs/nonempty"}, "error": {"type": "null"}}}},
+        {"if": {"properties": {"status": {"const": "error"}}}, "then": {"properties": {"answer": {"type": "null"}, "error": {"type": "object"}}}},
+        {"if": {"properties": {"status": {"const": "abstained"}}}, "then": {"properties": {"answer": {"type": "null"}, "error": {"type": "null"}}}}
+      ]
+    },
+    "config": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "experiment_id", "status", "dataset", "evaluation", "embedding", "chunking", "index", "retrieval", "generation", "output"],
+      "properties": {
+        "schema_version": {"const": "generation-1.0"},
+        "experiment_id": {"$ref": "#/$defs/id"}, "status": {"const": "prepared"},
+        "dataset": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"$ref": "#/$defs/nonempty"}}},
+        "evaluation": {"type": "object", "additionalProperties": false, "required": ["version", "expected_question_count"], "properties": {"version": {"$ref": "#/$defs/nonempty"}, "expected_question_count": {"type": "integer", "minimum": 1}}},
+        "embedding": {"type": "object", "additionalProperties": false, "required": ["model", "revision", "dimension", "normalize"], "properties": {"model": {"$ref": "#/$defs/nonempty"}, "revision": {"$ref": "#/$defs/nonempty"}, "dimension": {"type": "integer", "minimum": 1}, "normalize": {"type": "boolean"}}},
+        "chunking": {"type": "object", "additionalProperties": false, "required": ["version", "strategy", "size", "overlap", "unit", "chunk_path"], "properties": {"version": {"$ref": "#/$defs/nonempty"}, "strategy": {"const": "fixed"}, "size": {"type": "integer", "minimum": 1}, "overlap": {"type": "integer", "minimum": 0}, "unit": {"const": "characters"}, "chunk_path": {"$ref": "#/$defs/nonempty"}}},
+        "index": {"type": "object", "additionalProperties": false, "required": ["version", "distance_metric"], "properties": {"version": {"$ref": "#/$defs/nonempty"}, "distance_metric": {"const": "cosine"}}},
+        "retrieval": {"type": "object", "additionalProperties": false, "required": ["run_id", "results_path", "evaluation_max_k"], "properties": {"run_id": {"$ref": "#/$defs/id"}, "results_path": {"$ref": "#/$defs/nonempty"}, "evaluation_max_k": {"const": 5}}},
+        "generation": {"type": "object", "additionalProperties": false, "required": ["provider", "model", "context_top_k", "prompt_version", "config"], "properties": {"provider": {"const": "openai"}, "model": {"$ref": "#/$defs/model"}, "context_top_k": {"enum": [3, 5]}, "prompt_version": {"$ref": "#/$defs/model"}, "config": {"$ref": "#/$defs/generation_config"}}},
+        "output": {"type": "object", "additionalProperties": false, "required": ["root"], "properties": {"root": {"$ref": "#/$defs/nonempty"}}}
+      }
+    }
+  }
+}
