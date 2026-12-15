@@ -1,0 +1,1 @@
+{"query_id":"mock_q001","retrieval_run_id":"exp_full_kure_v3_200_fixed_800_ov120_v1","messages":[{"role":"system","content":"This is a standalone interface smoke test."},{"role":"user","content":"Reply with a short greeting."}],"prompt_version":"mock_prompt_v1","contexts":[]}

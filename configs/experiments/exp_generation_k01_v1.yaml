@@ -1,0 +1,39 @@
+schema_version: generation-1.0
+experiment_id: exp_generation_k01_v1
+status: prepared
+dataset:
+  version: ontong_youth_full_v1
+evaluation:
+  version: eval_200_v1
+  expected_question_count: 200
+embedding:
+  model: nlpai-lab/KURE-v3
+  revision: 5b0494e801cd5cc21234012df1b83cfdb42b2065
+  dimension: 2048
+  normalize: true
+chunking:
+  version: fixed_800_ov120_v1
+  strategy: fixed
+  size: 800
+  overlap: 120
+  unit: characters
+  chunk_path: data/processed/ontong_youth_full_v1/chunks/eval_200_v1/fixed_800_ov120_v1/chunks.jsonl
+index:
+  version: index_full_kure_v3_200_fixed_800_ov120_v1
+  distance_metric: cosine
+retrieval:
+  run_id: exp_full_kure_v3_200_fixed_800_ov120_v1
+  results_path: experiments/exp_full_kure_v3_200_fixed_800_ov120_v1/retrieval_results.jsonl
+  evaluation_max_k: 5
+generation:
+  provider: openai
+  model: null # Team decision pending; Mock works without a model.
+  context_top_k: 3
+  prompt_version: null # Accept the prepared Prompt Builder output's actual version.
+  config:
+    options: {} # No model-specific options are sent by default.
+    supported_options: [] # Enable only after checking the chosen model's documentation.
+    timeout_seconds: 60
+    max_retries: 2 # SDK owns retries; no additional outer retry loop.
+output:
+  root: experiments
