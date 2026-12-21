@@ -1,0 +1,605 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YouthAsk Generation Evaluation contract v1.0",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+    "nonempty": {"type": "string", "pattern": "\\S"},
+    "nullable_nonempty": {"anyOf": [{"$ref": "#/$defs/nonempty"}, {"type": "null"}]},
+    "nullable_id": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "score": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]},
+    "metric_status": {"enum": ["evaluated", "not_evaluated", "error"]},
+    "metric_status_reason": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "generation_error",
+        "abstained",
+        "natural_language_abstention",
+        "mock_excluded",
+        "final_context_missing",
+        "reference_answer_missing",
+        "required_facts_missing",
+        "required_facts_unreviewed",
+        "no_approved_required_facts",
+        "no_verifiable_claims",
+        "evaluator_error"
+      ]
+    },
+    "evaluation_status_reason": {
+      "enum": [
+        "generation_error",
+        "abstained",
+        "natural_language_abstention",
+        "mock_excluded",
+        "final_context_missing",
+        "reference_answer_missing",
+        "required_facts_missing",
+        "required_facts_unreviewed",
+        "no_approved_required_facts",
+        "no_verifiable_claims",
+        "evaluator_error"
+      ]
+    },
+    "generation_error": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "retryable"],
+          "properties": {
+            "code": {"$ref": "#/$defs/nonempty"},
+            "message": {"$ref": "#/$defs/nonempty"},
+            "retryable": {"type": "boolean"}
+          }
+        }
+      ]
+    },
+    "answer_evidence": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["quote", "start_char", "end_char"],
+          "properties": {
+            "quote": {"$ref": "#/$defs/nonempty"},
+            "start_char": {"type": "integer", "minimum": 0},
+            "end_char": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "context_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "chunk_id", "document_id", "quote", "start_char", "end_char"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "chunk_id": {"$ref": "#/$defs/nonempty"},
+        "document_id": {"$ref": "#/$defs/nonempty"},
+        "quote": {"$ref": "#/$defs/nonempty"},
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 1}
+      }
+    },
+    "judge_metadata": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provider", "model", "prompt_version", "prompt_sha256", "response_id", "input_tokens", "output_tokens", "latency_ms", "attempt_count"],
+          "properties": {
+            "provider": {"$ref": "#/$defs/nonempty"},
+            "model": {"$ref": "#/$defs/nonempty"},
+            "prompt_version": {"$ref": "#/$defs/id"},
+            "prompt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "response_id": {"$ref": "#/$defs/nullable_nonempty"},
+            "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+            "latency_ms": {"type": "number", "minimum": 0},
+            "attempt_count": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    },
+    "generation_options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_output_tokens": {"type": "integer", "minimum": 1},
+        "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+        "top_p": {"type": "number", "minimum": 0, "maximum": 1},
+        "reasoning_effort": {"enum": ["none", "minimal", "low", "medium", "high", "xhigh"]},
+        "text_verbosity": {"enum": ["low", "medium", "high"]}
+      }
+    },
+    "evaluator_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "prompts", "options", "supported_options", "timeout_seconds", "max_retries", "invalid_response_retries", "max_concurrency"],
+      "properties": {
+        "provider": {"$ref": "#/$defs/nullable_nonempty"},
+        "model": {"$ref": "#/$defs/nullable_nonempty"},
+        "prompts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["answer_correctness_version", "faithfulness_version", "required_facts_recall_version"],
+          "properties": {
+            "answer_correctness_version": {"$ref": "#/$defs/id"},
+            "faithfulness_version": {"$ref": "#/$defs/id"},
+            "required_facts_recall_version": {"$ref": "#/$defs/id"}
+          }
+        },
+        "options": {"$ref": "#/$defs/generation_options"},
+        "supported_options": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["max_output_tokens", "temperature", "top_p", "reasoning_effort", "text_verbosity"]}
+        },
+        "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 300},
+        "max_retries": {"type": "integer", "minimum": 0, "maximum": 5},
+        "invalid_response_retries": {"type": "integer", "minimum": 0, "maximum": 2},
+        "max_concurrency": {"type": "integer", "minimum": 1},
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_calls", "max_input_tokens", "max_output_tokens", "max_cost_usd"],
+          "properties": {
+            "max_calls": {"type": ["integer", "null"], "minimum": 1},
+            "max_input_tokens": {"type": ["integer", "null"], "minimum": 1},
+            "max_output_tokens": {"type": ["integer", "null"], "minimum": 1},
+            "max_cost_usd": {"type": ["number", "null"], "exclusiveMinimum": 0}
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comparison_group_id", "variant_id", "context_top_k", "reference_unit_set_id", "reference_unit_set_sha256"],
+      "properties": {
+        "comparison_group_id": {"$ref": "#/$defs/id"},
+        "variant_id": {"enum": ["K01", "K02"]},
+        "context_top_k": {"enum": [3, 5]},
+        "reference_unit_set_id": {"$ref": "#/$defs/id"},
+        "reference_unit_set_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "allOf": [
+        {"if": {"properties": {"variant_id": {"const": "K01"}}}, "then": {"properties": {"context_top_k": {"const": 3}}}},
+        {"if": {"properties": {"variant_id": {"const": "K02"}}}, "then": {"properties": {"context_top_k": {"const": 5}}}}
+      ]
+    },
+    "evaluator_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "evaluation_run_id", "generation_results_path", "eval_questions_path", "required_facts_path", "output_root", "expected_question_count", "comparison", "evaluator"],
+      "properties": {
+        "schema_version": {"const": "generation-evaluation-input-1.0"},
+        "evaluation_run_id": {"$ref": "#/$defs/id"},
+        "generation_results_path": {"$ref": "#/$defs/nonempty"},
+        "eval_questions_path": {"$ref": "#/$defs/nonempty"},
+        "required_facts_path": {"$ref": "#/$defs/nonempty"},
+        "output_root": {"$ref": "#/$defs/nonempty"},
+        "expected_question_count": {"type": "integer", "minimum": 1},
+        "comparison": {"$ref": "#/$defs/comparison"},
+        "evaluator": {"$ref": "#/$defs/evaluator_config"}
+      }
+    },
+    "reference_unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit_id", "unit_text", "importance", "verdict", "answer_evidence", "reason"],
+      "properties": {
+        "unit_id": {"$ref": "#/$defs/id"},
+        "unit_text": {"$ref": "#/$defs/nonempty"},
+        "importance": {"enum": ["critical", "supporting"]},
+        "verdict": {"enum": ["correct", "partial", "missing", "contradicted"]},
+        "answer_evidence": {"$ref": "#/$defs/answer_evidence"},
+        "reason": {"$ref": "#/$defs/nonempty"}
+      }
+    },
+    "answer_correctness_judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference_units"],
+      "properties": {
+        "reference_units": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reference_unit"}}
+      }
+    },
+    "excluded_span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "start_char", "end_char", "reason"],
+      "properties": {
+        "quote": {"$ref": "#/$defs/nonempty"},
+        "start_char": {"type": "integer", "minimum": 0},
+        "end_char": {"type": "integer", "minimum": 1},
+        "reason": {"$ref": "#/$defs/nonempty"}
+      }
+    },
+    "faithfulness_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "claim_text", "answer_source", "verdict", "duplicate_of", "reason", "supporting_contexts"],
+      "properties": {
+        "claim_id": {"$ref": "#/$defs/id"},
+        "claim_text": {"$ref": "#/$defs/nonempty"},
+        "answer_source": {"$ref": "#/$defs/answer_evidence"},
+        "verdict": {"enum": ["supported", "unsupported", "contradicted", "duplicate"]},
+        "duplicate_of": {"$ref": "#/$defs/nullable_id"},
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "supporting_contexts": {"type": "array", "items": {"$ref": "#/$defs/context_evidence"}}
+      }
+    },
+    "faithfulness_judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claims", "excluded_spans"],
+      "properties": {
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/faithfulness_claim"}},
+        "excluded_spans": {"type": "array", "items": {"$ref": "#/$defs/excluded_span"}}
+      }
+    },
+    "fact_verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_id", "verdict", "answer_evidence", "reason"],
+      "properties": {
+        "fact_id": {"$ref": "#/$defs/id"},
+        "verdict": {"enum": ["satisfied", "partial", "missing", "contradicted"]},
+        "answer_evidence": {"$ref": "#/$defs/answer_evidence"},
+        "reason": {"$ref": "#/$defs/nonempty"}
+      }
+    },
+    "required_facts_recall_judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_verdicts"],
+      "properties": {
+        "fact_verdicts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fact_verdict"}}
+      }
+    },
+    "answer_correctness_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "status_reason", "score", "reason", "label", "raw_score", "reference_units", "error_id", "judge"],
+      "properties": {
+        "status": {"$ref": "#/$defs/metric_status"},
+        "status_reason": {"$ref": "#/$defs/metric_status_reason"},
+        "score": {"$ref": "#/$defs/score"},
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "label": {"type": ["string", "null"], "enum": [null, "fully_correct", "partially_correct", "incorrect"]},
+        "raw_score": {"$ref": "#/$defs/score"},
+        "reference_units": {"anyOf": [{"type": "null"}, {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reference_unit"}}]},
+        "error_id": {"$ref": "#/$defs/nullable_id"},
+        "judge": {"$ref": "#/$defs/judge_metadata"}
+      }
+    },
+    "evaluated_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "claim_text", "verdict", "reason", "supporting_contexts"],
+      "properties": {
+        "claim_id": {"$ref": "#/$defs/id"},
+        "claim_text": {"$ref": "#/$defs/nonempty"},
+        "verdict": {"enum": ["supported", "unsupported", "contradicted"]},
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "supporting_contexts": {"type": "array", "items": {"$ref": "#/$defs/context_evidence"}}
+      }
+    },
+    "faithfulness_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "status_reason", "score", "reason", "claim_count", "supported_claim_count", "unsupported_claim_count", "excluded_span_count", "supported_claims", "unsupported_claims", "excluded_spans", "error_id", "judge"],
+      "properties": {
+        "status": {"$ref": "#/$defs/metric_status"},
+        "status_reason": {"$ref": "#/$defs/metric_status_reason"},
+        "score": {"$ref": "#/$defs/score"},
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "claim_count": {"type": ["integer", "null"], "minimum": 0},
+        "supported_claim_count": {"type": ["integer", "null"], "minimum": 0},
+        "unsupported_claim_count": {"type": ["integer", "null"], "minimum": 0},
+        "excluded_span_count": {"type": ["integer", "null"], "minimum": 0},
+        "supported_claims": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/evaluated_claim"}}]},
+        "unsupported_claims": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/evaluated_claim"}}]},
+        "excluded_spans": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/excluded_span"}}]},
+        "error_id": {"$ref": "#/$defs/nullable_id"},
+        "judge": {"$ref": "#/$defs/judge_metadata"}
+      }
+    },
+    "evaluated_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_id", "fact_text", "verdict", "reason"],
+      "properties": {
+        "fact_id": {"$ref": "#/$defs/id"},
+        "fact_text": {"$ref": "#/$defs/nonempty"},
+        "verdict": {"enum": ["satisfied", "partial", "missing", "contradicted"]},
+        "reason": {"$ref": "#/$defs/nonempty"}
+      }
+    },
+    "required_facts_recall_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "status_reason", "score", "reason", "approved_required_fact_count", "pending_required_fact_count", "satisfied_required_fact_count", "fact_verdicts", "matched_required_facts", "missing_required_facts", "error_id", "judge"],
+      "properties": {
+        "status": {"$ref": "#/$defs/metric_status"},
+        "status_reason": {"$ref": "#/$defs/metric_status_reason"},
+        "score": {"$ref": "#/$defs/score"},
+        "reason": {"$ref": "#/$defs/nonempty"},
+        "approved_required_fact_count": {"type": ["integer", "null"], "minimum": 0},
+        "pending_required_fact_count": {"type": ["integer", "null"], "minimum": 0},
+        "satisfied_required_fact_count": {"type": ["integer", "null"], "minimum": 0},
+        "fact_verdicts": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/evaluated_fact"}}]},
+        "matched_required_facts": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/evaluated_fact"}}]},
+        "missing_required_facts": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/evaluated_fact"}}]},
+        "error_id": {"$ref": "#/$defs/nullable_id"},
+        "judge": {"$ref": "#/$defs/judge_metadata"}
+      }
+    },
+    "error_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error_id", "metric"],
+      "properties": {
+        "error_id": {"$ref": "#/$defs/id"},
+        "metric": {"type": ["string", "null"], "enum": [null, "answer_correctness", "faithfulness", "required_facts_recall"]}
+      }
+    },
+    "answer_correctness_policy_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formula_version", "policy_version", "policy_sha256"],
+      "properties": {
+        "formula_version": {"$ref": "#/$defs/id"},
+        "policy_version": {"$ref": "#/$defs/id"},
+        "policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "evaluation_run_id", "run_id", "experiment_id", "retrieval_run_id", "query_id", "query", "reference_answer", "generation_status", "is_mock", "generation_error", "answer_disposition", "answer_disposition_reason", "evaluation_status", "evaluation_status_reasons", "quality_score", "metrics", "evaluation_errors"],
+      "properties": {
+        "schema_version": {"const": "generation-evaluation-1.0"},
+        "evaluation_run_id": {"$ref": "#/$defs/id"},
+        "run_id": {"$ref": "#/$defs/id"},
+        "experiment_id": {"$ref": "#/$defs/id"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "query_id": {"$ref": "#/$defs/nonempty"},
+        "query": {"$ref": "#/$defs/nullable_nonempty"},
+        "reference_answer": {"$ref": "#/$defs/nullable_nonempty"},
+        "generation_status": {"enum": ["success", "error", "abstained"]},
+        "is_mock": {"type": "boolean"},
+        "generation_error": {"$ref": "#/$defs/generation_error"},
+        "answer_disposition": {"enum": ["substantive_answer", "natural_language_abstention", "non_answer", "not_applicable"]},
+        "answer_disposition_reason": {"$ref": "#/$defs/nonempty"},
+        "evaluation_status": {"enum": ["completed", "partial", "not_evaluated", "error"]},
+        "evaluation_status_reasons": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/evaluation_status_reason"}},
+        "quality_score": {"type": "null"},
+        "answer_correctness_policy": {"$ref": "#/$defs/answer_correctness_policy_metadata"},
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["answer_correctness", "faithfulness", "required_facts_recall"],
+          "properties": {
+            "answer_correctness": {"$ref": "#/$defs/answer_correctness_metric"},
+            "faithfulness": {"$ref": "#/$defs/faithfulness_metric"},
+            "required_facts_recall": {"$ref": "#/$defs/required_facts_recall_metric"}
+          }
+        },
+        "evaluation_errors": {"type": "array", "items": {"$ref": "#/$defs/error_reference"}}
+      }
+    },
+    "metric_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluated_count", "not_evaluated_count", "error_count", "mean_score", "mean_score_query_count"],
+      "properties": {
+        "evaluated_count": {"type": "integer", "minimum": 0},
+        "not_evaluated_count": {"type": "integer", "minimum": 0},
+        "error_count": {"type": "integer", "minimum": 0},
+        "mean_score": {"$ref": "#/$defs/score"},
+        "mean_score_query_count": {"type": "integer", "minimum": 0},
+        "evaluation_coverage": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "judge_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["judge_call_count", "successful_call_count", "failed_call_count", "known_attempt_count", "known_validation_retry_count", "input_tokens", "output_tokens", "token_measured_call_count", "token_unmeasured_call_count", "estimated_cost_usd", "cost_complete"],
+      "properties": {
+        "judge_call_count": {"type": "integer", "minimum": 0},
+        "successful_call_count": {"type": "integer", "minimum": 0},
+        "failed_call_count": {"type": "integer", "minimum": 0},
+        "known_attempt_count": {"type": "integer", "minimum": 0},
+        "known_validation_retry_count": {"type": "integer", "minimum": 0},
+        "input_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "token_measured_call_count": {"type": "integer", "minimum": 0},
+        "token_unmeasured_call_count": {"type": "integer", "minimum": 0},
+        "estimated_cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "cost_complete": {"type": "boolean"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "evaluation_run_id", "run_id", "experiment_id", "retrieval_run_id", "judge_is_mock", "expected_question_count", "actual_generation_result_count", "coverage", "missing_query_ids", "extra_query_ids", "generation_status_counts", "mock_counts", "non_mock_success_count", "answer_disposition_counts", "evaluation_status_counts", "metrics", "reason_counts", "quality_score", "comparison"],
+      "properties": {
+        "schema_version": {"const": "generation-evaluation-summary-1.0"},
+        "evaluation_run_id": {"$ref": "#/$defs/id"},
+        "run_id": {"$ref": "#/$defs/id"},
+        "experiment_id": {"$ref": "#/$defs/id"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "judge_is_mock": {"type": "boolean"},
+        "expected_question_count": {"type": "integer", "minimum": 1},
+        "actual_generation_result_count": {"type": "integer", "minimum": 0},
+        "coverage": {"enum": ["full", "partial"]},
+        "missing_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "extra_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "generation_status_counts": {"$ref": "#/$defs/status_counts"},
+        "mock_counts": {
+          "type": "object", "additionalProperties": false, "required": ["mock", "live"],
+          "properties": {"mock": {"type": "integer", "minimum": 0}, "live": {"type": "integer", "minimum": 0}}
+        },
+        "non_mock_success_count": {"type": "integer", "minimum": 0},
+        "answer_disposition_counts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["substantive_answer", "natural_language_abstention", "non_answer", "not_applicable"],
+          "properties": {
+            "substantive_answer": {"type": "integer", "minimum": 0},
+            "natural_language_abstention": {"type": "integer", "minimum": 0},
+            "non_answer": {"type": "integer", "minimum": 0},
+            "not_applicable": {"type": "integer", "minimum": 0}
+          }
+        },
+        "evaluation_status_counts": {
+          "type": "object", "additionalProperties": false, "required": ["completed", "partial", "not_evaluated", "error"],
+          "properties": {
+            "completed": {"type": "integer", "minimum": 0},
+            "partial": {"type": "integer", "minimum": 0},
+            "not_evaluated": {"type": "integer", "minimum": 0},
+            "error": {"type": "integer", "minimum": 0}
+          }
+        },
+        "metrics": {
+          "type": "object", "additionalProperties": false,
+          "required": ["answer_correctness", "faithfulness", "required_facts_recall"],
+          "properties": {
+            "answer_correctness": {"$ref": "#/$defs/metric_summary"},
+            "faithfulness": {"$ref": "#/$defs/metric_summary"},
+            "required_facts_recall": {"$ref": "#/$defs/metric_summary"}
+          }
+        },
+        "reason_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "quality_score": {"type": "null"},
+        "comparison": {"$ref": "#/$defs/comparison"},
+        "judge_usage": {"$ref": "#/$defs/judge_usage"}
+      }
+    },
+    "status_counts": {
+      "type": "object", "additionalProperties": false, "required": ["success", "error", "abstained"],
+      "properties": {
+        "success": {"type": "integer", "minimum": 0},
+        "error": {"type": "integer", "minimum": 0},
+        "abstained": {"type": "integer", "minimum": 0}
+      }
+    },
+    "artifact_input": {
+      "type": "object", "additionalProperties": false, "required": ["path", "sha256", "row_count"],
+      "properties": {
+        "path": {"$ref": "#/$defs/nonempty"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "row_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "required_facts_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "row_count", "approved_row_count", "pending_row_count", "pending_query_ids"],
+      "properties": {
+        "path": {"$ref": "#/$defs/nonempty"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "row_count": {"type": "integer", "minimum": 0},
+        "approved_row_count": {"type": "integer", "minimum": 0},
+        "pending_row_count": {"type": "integer", "minimum": 0},
+        "pending_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}}
+      }
+    },
+    "output_artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["results", "summary", "errors"],
+      "properties": {
+        "results": {"$ref": "#/$defs/artifact_input"},
+        "summary": {"$ref": "#/$defs/artifact_input"},
+        "errors": {"$ref": "#/$defs/artifact_input"}
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "evaluation_run_id", "run_id", "experiment_id", "retrieval_run_id", "judge_is_mock", "status", "metric_contract_version", "natural_language_abstention_policy_version", "score_range", "faithfulness_evidence_policy", "evaluator", "evaluator_config_sha256", "reference_unit_set_id", "reference_unit_set_sha256", "inputs", "comparison", "expected_question_count", "actual_generation_result_count", "missing_query_ids", "extra_query_ids", "processed_query_count", "pending_query_ids", "started_at_utc", "finished_at_utc", "git_commit", "git_dirty"],
+      "properties": {
+        "schema_version": {"const": "generation-evaluation-manifest-1.0"},
+        "evaluation_run_id": {"$ref": "#/$defs/id"},
+        "run_id": {"$ref": "#/$defs/id"},
+        "experiment_id": {"$ref": "#/$defs/id"},
+        "retrieval_run_id": {"$ref": "#/$defs/id"},
+        "judge_is_mock": {"type": "boolean"},
+        "status": {"enum": ["running", "completed", "completed_with_errors", "failed", "interrupted"]},
+        "metric_contract_version": {"$ref": "#/$defs/id"},
+        "natural_language_abstention_policy_version": {"$ref": "#/$defs/id"},
+        "score_range": {
+          "type": "object", "additionalProperties": false, "required": ["minimum", "maximum", "unevaluated_value"],
+          "properties": {"minimum": {"const": 0}, "maximum": {"const": 1}, "unevaluated_value": {"type": "null"}}
+        },
+        "faithfulness_evidence_policy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "fallback_to_retrieval", "fallback_to_chunk_store", "requires_all_context_text"],
+          "properties": {
+            "source": {"const": "generation_results.contexts[].text"},
+            "fallback_to_retrieval": {"const": false},
+            "fallback_to_chunk_store": {"const": false},
+            "requires_all_context_text": {"const": true}
+          }
+        },
+        "evaluator": {"$ref": "#/$defs/evaluator_config"},
+        "evaluator_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reference_unit_set_id": {"$ref": "#/$defs/id"},
+        "reference_unit_set_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "inputs": {
+          "type": "object", "additionalProperties": false,
+          "required": ["generation_results", "eval_questions", "required_facts"],
+          "properties": {
+            "generation_results": {"$ref": "#/$defs/artifact_input"},
+            "eval_questions": {"$ref": "#/$defs/artifact_input"},
+            "required_facts": {"$ref": "#/$defs/required_facts_artifact"},
+            "reference_units": {"$ref": "#/$defs/artifact_input"}
+          }
+        },
+        "comparison": {"$ref": "#/$defs/comparison"},
+        "expected_question_count": {"type": "integer", "minimum": 1},
+        "actual_generation_result_count": {"type": "integer", "minimum": 0},
+        "missing_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "extra_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "processed_query_count": {"type": "integer", "minimum": 0},
+        "pending_query_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "started_at_utc": {"$ref": "#/$defs/nonempty"},
+        "finished_at_utc": {"type": ["string", "null"]},
+        "git_commit": {"type": ["string", "null"]},
+        "git_dirty": {"type": ["boolean", "null"]},
+        "answer_correctness_policy": {"$ref": "#/$defs/answer_correctness_policy_metadata"},
+        "natural_language_abstention_policy_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "run_signature_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "active_query_id": {"$ref": "#/$defs/nullable_nonempty"},
+        "judge_usage": {"$ref": "#/$defs/judge_usage"},
+        "outputs": {"$ref": "#/$defs/output_artifacts"}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "error_id", "evaluation_run_id", "run_id", "experiment_id", "retrieval_run_id", "query_id", "error_scope", "metric", "stage", "code", "message", "retryable", "created_at_utc"],
+      "properties": {
+        "schema_version": {"const": "generation-evaluation-error-1.0"},
+        "error_id": {"$ref": "#/$defs/id"},
+        "evaluation_run_id": {"$ref": "#/$defs/id"},
+        "run_id": {"$ref": "#/$defs/nullable_id"},
+        "experiment_id": {"$ref": "#/$defs/nullable_id"},
+        "retrieval_run_id": {"$ref": "#/$defs/nullable_id"},
+        "query_id": {"$ref": "#/$defs/nullable_nonempty"},
+        "error_scope": {"enum": ["run", "query", "metric", "artifact"]},
+        "metric": {"type": ["string", "null"], "enum": [null, "answer_correctness", "faithfulness", "required_facts_recall"]},
+        "stage": {"$ref": "#/$defs/id"},
+        "code": {"$ref": "#/$defs/id"},
+        "message": {"$ref": "#/$defs/nonempty"},
+        "retryable": {"type": "boolean"},
+        "created_at_utc": {"$ref": "#/$defs/nonempty"}
+      }
+    }
+  }
+}
