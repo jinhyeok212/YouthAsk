@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "YouthAsk Generation contract v1.0",
+  "title": "YouthAsk Generation contract v1.1",
   "$defs": {
     "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
     "nonempty": {"type": "string", "pattern": "\\S"},
@@ -27,7 +27,7 @@
     },
     "context": {
       "type": "object", "additionalProperties": false,
-      "required": ["rank", "chunk_id", "document_id", "title", "url"],
+      "required": ["rank", "chunk_id", "document_id", "title", "url", "text"],
       "properties": {
         "rank": {"type": "integer", "minimum": 1},
         "chunk_id": {"$ref": "#/$defs/nonempty"},
@@ -44,7 +44,7 @@
         "query_id": {"$ref": "#/$defs/nonempty"},
         "query": {"$ref": "#/$defs/nonempty"},
         "retrieval_run_id": {"$ref": "#/$defs/id"},
-        "contexts": {"type": "array", "maxItems": 5, "items": {"allOf": [{"$ref": "#/$defs/context"}, {"required": ["text"]}]}}
+        "contexts": {"type": "array", "maxItems": 5, "items": {"$ref": "#/$defs/context"}}
       }
     },
     "prompt": {
@@ -80,7 +80,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "run_id", "experiment_id", "query_id", "model", "requested_model", "provider", "is_mock", "generation_config", "prompt_version", "retrieval_run_id", "contexts", "answer", "input_tokens", "output_tokens", "generation_latency_ms", "response_id", "status", "error"],
       "properties": {
-        "schema_version": {"const": "1.0"},
+        "schema_version": {"const": "1.1"},
         "run_id": {"$ref": "#/$defs/id"}, "experiment_id": {"$ref": "#/$defs/id"},
         "query_id": {"$ref": "#/$defs/nonempty"},
         "model": {"$ref": "#/$defs/model"}, "requested_model": {"$ref": "#/$defs/model"},
@@ -110,7 +110,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "experiment_id", "status", "dataset", "evaluation", "embedding", "chunking", "index", "retrieval", "generation", "output"],
       "properties": {
-        "schema_version": {"const": "generation-1.0"},
+        "schema_version": {"const": "generation-1.1"},
         "experiment_id": {"$ref": "#/$defs/id"}, "status": {"const": "prepared"},
         "dataset": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"$ref": "#/$defs/nonempty"}}},
         "evaluation": {"type": "object", "additionalProperties": false, "required": ["version", "expected_question_count"], "properties": {"version": {"$ref": "#/$defs/nonempty"}, "expected_question_count": {"type": "integer", "minimum": 1}}},

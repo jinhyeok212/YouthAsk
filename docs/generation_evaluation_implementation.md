@@ -10,9 +10,13 @@ Generation Evaluator는 Generator가 만든 질문별 답변을 다음 세 지�
 - Required Facts Recall: 승인된 필수 사실의 충족 정도
 
 구현 범위는 평가 계약과 검증, 지표별 Prompt, Judge Client, 결정론적 점수 계산, 질문별 통합
-Evaluator, 파일 Runner와 CLI, Summary/Manifest/Error 저장, Mock E2E 검증이다. Retrieval 평가,
-Generator, Context/Prompt Builder, 전체 RAG Runner, Dashboard는 변경하지 않았다. 종합
-`quality_score`도 팀 합의 전까지 계산하지 않는다.
+Evaluator, 파일 Runner와 CLI, Summary/Manifest/Error 저장, Mock E2E 검증이다. 이번 v1.1 연동에서
+Generator 공통 계약과 legacy Generation Result 입력 검증 경로를 갱신했다. Retrieval 평가,
+Context/Prompt Builder, 전체 RAG Runner, Dashboard는 변경하지 않았다. 종합 `quality_score`도 팀 합의
+전까지 계산하지 않는다.
+
+2026-12-22 전체 회귀 테스트는 `.venv\Scripts\python.exe -m pytest tests -q` 기준
+**411 passed (165.76초)**다. 실제 OpenAI API와 200문항 본실험은 실행하지 않았다.
 
 ## 2. 아키텍처
 
@@ -61,7 +65,8 @@ score = supported claim 수 / duplicate를 제외한 검증 가능 claim 수
 제외 구간은 분모에서 제외한다. 검증 가능한 주장이 0개이면 실제 0점이 아니라
 `not_evaluated/no_verifiable_claims`, `score=null`이다. 근거에는 chunk ID, rank, 정확한 인용과
 Python이 검증·계산한 offset을 보존한다. `reference_answer`, `required_facts`, 추가 Retrieval 결과는
-Prompt나 검증에 사용하지 않는다. Context 본문이 하나라도 없거나 기대 Top-k와 다르면 원본 청크를
+Prompt나 검증에 사용하지 않는다. 신규 v1.1 Generation Result는 Context 본문 누락을 생성 계약에서
+거부한다. legacy v1.0 Result에서 Context 본문이 하나라도 없거나 기대 Top-k와 다르면 원본 청크를
 다시 불러오지 않고 Faithfulness만 미평가한다.
 
 ### Required Facts Recall
@@ -231,17 +236,20 @@ Generation 입력을 만들고, 같은 reference answer, approved/pending facts,
 - Answer Correctness 가중치, 판정별 배점, 핵심 모순 상한, 분류 경계값
 - 자연어 답변 보류 정책과 버전
 - 모델별 입력·출력 가격, 호출/토큰/비용 상한
-- Generator 공통 규격에서 결과 `contexts[].text` 필수화와 최종 Prompt Context의 동일성 보장
+- Context/Prompt Builder 실제 구현에서 최종 Context 단일 객체 목록 재사용 및 all-and-only 전달 검증
 - Dashboard의 `judge_is_mock` 제외 정책과 K01/K02 paired comparison 표시 방식
 - SDK 내부 네트워크 재시도 횟수와 실패 호출 사용량을 운영에서 수집할 방법
 
 ## 12. 현재 한계
 
-- 공통 `generation.schema.json`의 Prompt/Request/Result Context에서는 `text`가 여전히 선택 필드다.
-  Generator는 입력 Context를 복사하므로 upstream이 본문을 제공할 때만 보존된다. 현재
-  `src/rag/context_builder.py`는 인터페이스 수준이고 `src/rag/prompt_builder.py` 구현은 확인되지 않아,
-  실제 LLM에 전달된 최종 Context와 결과 `contexts[].text`가 항상 같다는 보장은 다른 담당자와의
-  계약 변경이 필요하다.
+- 공통 `generation.schema.json` v1.1의 Context/Prompt/Request/Result에서는 `text`가 필수다. Python
+  계약은 Prompt/Request의 각 본문이 `messages`에 그대로 포함되는지 검증하고 Generator는 Request
+  Context를 Result에 보존한다. 다만 현재 `src/rag/context_builder.py`는 인터페이스 수준이고
+  `src/rag/prompt_builder.py` 구현은 확인되지 않아, 절단 전 원문에서 최종 Context를 만드는 upstream
+  단계와 실제 Builder의 all-and-only 전달은 담당 구현과 통합 테스트가 필요하다.
+- 기존 `schema_version: "1.0"` Result는 Evaluator 전용 legacy 경로에서만 읽는다. 본문 누락 시
+  Faithfulness는 `not_evaluated/final_context_missing`, `score=null`이고 원본 Retrieval 또는 청크
+  저장소 fallback은 사용하지 않는다. 신규 Result는 `schema_version: "1.1"`이다.
 - 실제 Judge 모델, 실험용 채점 정책, 본실험 가격은 미확정이며 코드에 임의 기본값을 두지 않았다.
 - Mock E2E는 Judge의 의미 판정 품질, 실제 토큰 사용량, 네트워크 장애 특성을 검증하지 않는다.
 - 토큰/비용 상한은 관측 기반이어서 마지막 호출이 상한을 넘을 수 있다.
@@ -278,7 +286,7 @@ Add Generation Evaluator contracts, metrics, Judge client, and resumable runner
 - OpenAI API calls: 0
 
 ## Follow-up
-- Generator 결과 contexts[].text 필수화와 실제 최종 Prompt Context 동일성은 공통 Generation 담당과
-  합의가 필요합니다.
+- Context/Prompt Builder 담당은 절단·정규화 후 최종 Context 단일 목록으로 messages와 contexts를
+  함께 생성하고, 실제 LLM 미전달 청크가 저장되지 않는 통합 테스트를 추가해야 합니다.
 - Judge 모델, Prompt/채점/보류 정책, 가격 및 운영 예산은 본실험 전에 확정해야 합니다.
 ```

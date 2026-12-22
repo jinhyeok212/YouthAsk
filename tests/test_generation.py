@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 
 import httpx
@@ -25,7 +26,35 @@ def prompt():
 
 @pytest.fixture
 def generation_request(config, prompt):
-    return build_generation_request(config, prompt, "mock_generation_k01_v1")
+    return build_generation_request(
+        config,
+        prompt,
+        "mock_generation_k01_v1",
+        allow_empty_contexts=True,
+    )
+
+
+@pytest.fixture
+def context_payloads(generation_request):
+    context = {
+        "rank": 1,
+        "chunk_id": "final-chunk-1",
+        "document_id": "final-document-1",
+        "title": "Final title",
+        "url": None,
+        "text": "The final post-truncation Context body.",
+    }
+    request = deepcopy(generation_request)
+    request["contexts"] = [context]
+    request["messages"] = [
+        {"role": "user", "content": f"Use this Context exactly:\n{context['text']}"}
+    ]
+    prompt = {
+        key: deepcopy(request[key])
+        for key in ("query_id", "messages", "prompt_version", "retrieval_run_id", "contexts")
+    }
+    result = Generator(MockClient()).generate(request)
+    return {"prompt": prompt, "request": request, "result": result}
 
 
 def response_body(**changes):
@@ -67,6 +96,58 @@ def test_invalid_messages(generation_request, value):
     generation_request["messages"] = value
     with pytest.raises(ContractError):
         Generator(MockClient()).generate(generation_request)
+
+
+@pytest.mark.parametrize("kind", ["prompt", "request", "result"])
+def test_context_text_is_required(context_payloads, kind):
+    payload = deepcopy(context_payloads[kind])
+    payload["contexts"][0].pop("text")
+    with pytest.raises(ContractError):
+        validate_generation_payload(kind, payload)
+
+
+@pytest.mark.parametrize("kind", ["context_input", "prompt", "request", "result"])
+@pytest.mark.parametrize("invalid_text", [None, "", " \t\n"])
+def test_context_text_rejects_null_empty_and_whitespace(
+    context_payloads, kind, invalid_text
+):
+    if kind == "context_input":
+        payload = {
+            "query_id": "q-context",
+            "query": "A valid question?",
+            "retrieval_run_id": "retrieval-v1",
+            "contexts": [deepcopy(context_payloads["prompt"]["contexts"][0])],
+        }
+    else:
+        payload = deepcopy(context_payloads[kind])
+    payload["contexts"][0]["text"] = invalid_text
+    with pytest.raises(ContractError):
+        validate_generation_payload(kind, payload)
+
+
+@pytest.mark.parametrize("kind", ["prompt", "request", "result"])
+def test_context_text_valid_payload_passes(context_payloads, kind):
+    validate_generation_payload(kind, context_payloads[kind])
+
+
+@pytest.mark.parametrize("kind", ["prompt", "request"])
+def test_context_text_must_be_present_verbatim_in_messages(context_payloads, kind):
+    payload = deepcopy(context_payloads[kind])
+    payload["messages"][0]["content"] = "A different Context body was sent."
+    with pytest.raises(ContractError, match="context/message binding"):
+        validate_generation_payload(kind, payload)
+
+
+def test_empty_contexts_require_explicit_mock_smoke_mode(config, prompt):
+    with pytest.raises(ContractError, match="standalone Mock smoke"):
+        build_generation_request(config, prompt, "mock_generation_k01_v1")
+    request = build_generation_request(
+        config,
+        prompt,
+        "mock_generation_k01_v1",
+        allow_empty_contexts=True,
+    )
+    assert request["contexts"] == []
 
 
 @pytest.mark.parametrize("key", ["reference_answer", "ground_truth_document_ids", "qrels", "required_facts", "api_key"])
@@ -204,7 +285,20 @@ def test_missing_model_and_key(generation_request, monkeypatch, tmp_path):
 def test_k01_k02_controls_and_context_counts(config, prompt):
     k02 = load_generation_config("configs/experiments/exp_generation_k02_v1.yaml")
     validate_generation_pair(config, k02)
-    contexts = [{"rank": i, "chunk_id": f"c{i}", "document_id": "d1", "title": "title", "url": None} for i in range(1, 6)]
+    contexts = [
+        {
+            "rank": i,
+            "chunk_id": f"c{i}",
+            "document_id": "d1",
+            "title": "title",
+            "url": None,
+            "text": f"Final Context body {i}",
+        }
+        for i in range(1, 6)
+    ]
+    prompt["messages"] = [
+        {"role": "user", "content": "\n".join(context["text"] for context in contexts)}
+    ]
     prompt["contexts"] = contexts
     assert len(build_generation_request(k02, prompt, "test_v1")["contexts"]) == 5
     with pytest.raises(ContractError):
@@ -214,6 +308,44 @@ def test_k01_k02_controls_and_context_counts(config, prompt):
     k02["generation"]["model"] = "different-model"
     with pytest.raises(ValueError):
         validate_generation_pair(config, k02)
+
+
+def test_final_truncated_contexts_reach_client_and_result_unchanged(config, prompt):
+    original_bodies = [
+        f"Context {rank} body that ends with text removed by truncation"
+        for rank in range(1, 4)
+    ]
+    contexts = [
+        {
+            "rank": rank,
+            "chunk_id": f"truncated-{rank}",
+            "document_id": f"document-{rank}",
+            "title": "title",
+            "url": None,
+            "text": body.removesuffix(" removed by truncation"),
+        }
+        for rank, body in enumerate(original_bodies, 1)
+    ]
+    prompt["contexts"] = contexts
+    prompt["messages"] = [
+        {
+            "role": "user",
+            "content": "FINAL_CONTEXTS\n" + "\n---\n".join(c["text"] for c in contexts),
+        }
+    ]
+    request = build_generation_request(config, prompt, "truncation_v1")
+
+    class CapturingClient(MockClient):
+        def generate(self, messages, model, generation_config):
+            self.captured_messages = deepcopy(messages)
+            return super().generate(messages, model, generation_config)
+
+    client = CapturingClient()
+    result = Generator(client).generate(request)
+    delivered = "\n".join(message["content"] for message in client.captured_messages)
+    assert all(context["text"] in delivered for context in contexts)
+    assert all(original not in delivered for original in original_bodies)
+    assert result["contexts"] == request["contexts"] == contexts
 
 
 def test_artifacts_and_no_overwrite(config, prompt, tmp_path):

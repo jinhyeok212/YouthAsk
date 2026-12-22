@@ -29,7 +29,7 @@ from src.evaluation.judge_prompts import (
     build_required_facts_recall_prompt,
 )
 from src.experiments.contracts import ContractError
-from src.rag.generation_contracts import validate_generation_result
+from src.rag.generation_contracts import validate_generation_result_for_evaluation
 
 _ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _METRIC_NAMES = ("answer_correctness", "faithfulness", "required_facts_recall")
@@ -281,7 +281,7 @@ class GenerationEvaluator:
             evaluation_run_id
         ):
             raise ContractError("evaluation_run_id must be a safe identifier")
-        validate_generation_result(generation)
+        validate_generation_result_for_evaluation(generation)
         query_id = generation["query_id"]
         if question_row.get("query_id") != query_id:
             raise ContractError("Generation result and evaluation question query_id differ")

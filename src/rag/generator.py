@@ -23,14 +23,18 @@ class Generator:
             "retrieval_run_id", "contexts", "generation_config",
         )}
         result.update(
-            schema_version="1.0", provider=self.client.provider, is_mock=self.client.is_mock,
+            schema_version="1.1", provider=self.client.provider, is_mock=self.client.is_mock,
             requested_model=request["model"], answer=None, input_tokens=None, output_tokens=None,
             response_id=None, status="error", error=None, generation_latency_ms=None,
         )
         fallback = deepcopy(result)
         start = perf_counter()
         try:
-            response = self.client.generate(request["messages"], request["model"], request["generation_config"])
+            response = self.client.generate(
+                deepcopy(request["messages"]),
+                request["model"],
+                deepcopy(request["generation_config"]),
+            )
             result.update(model=response.model or request["model"], response_id=response.response_id,
                           input_tokens=response.input_tokens, output_tokens=response.output_tokens)
             if response.status != "completed":

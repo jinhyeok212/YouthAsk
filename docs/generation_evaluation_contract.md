@@ -96,8 +96,9 @@ Faithfulness 근거 정책은 다음 값으로 고정한다.
 }
 ```
 
-즉 실제 LLM에 전달된 최종 Context 본문만 허용한다. `contexts[].text`가 하나라도 없으면 원본 Retrieval
-청크를 다시 읽거나 0점 처리하지 않고 Faithfulness만 `not_evaluated/final_context_missing`으로 둔다.
+즉 실제 LLM에 전달된 최종 Context 본문만 허용한다. 신규 v1.1 Result는 본문 누락을 생성 계약에서
+거부한다. legacy v1.0 Result의 `contexts[].text`가 하나라도 없으면 원본 Retrieval 청크를 다시 읽거나
+0점 처리하지 않고 Faithfulness만 `not_evaluated/final_context_missing`으로 둔다.
 
 ### generation_evaluation_errors.jsonl
 
@@ -175,10 +176,16 @@ Judge가 반환한 offset은 신뢰하지 않는다. `(start_char, end_char)`로
 
 ## 6. 기존 Generation 규격과의 관계
 
-기존 `generation.schema.json`과 Generator 코드는 변경하지 않는다. 현재 Generation result의 Context
-본문은 선택 필드이므로 Evaluator가 별도 규격에서 이를 필수로 바꾸지는 않는다. 대신 본문 보존 여부를
-실행 시 확인하고 누락 시 Faithfulness만 미평가한다. 장기적으로 `contexts[].text`를 Generator 결과의
-필수 필드로 승격하는 변경은 Generation 담당자와 협의해야 한다.
+공통 `generation.schema.json`은 v1.1로 변경되었고 신규 Generation Result의 Context 본문은 필수다.
+`text`는 Retrieval 원문 일반이 아니라 절단·정규화 후 실제 LLM `messages`에 삽입된 최종 Context
+본문을 뜻한다. Generator는 Request의 최종 Context를 Result에 그대로 보존하며, Evaluator는 계속
+Result의 `contexts[].text`만 사용한다.
+
+기존 `schema_version: "1.0"` Result는 Evaluator 전용 legacy 검증 경로에서만 호환한다. 이 경로는
+본문 누락·null·빈 문자열·공백 문자열을 구조적으로 읽되 Faithfulness 입력으로 보충하지 않는다.
+하나라도 유효하지 않거나 기대 Context 개수와 다르면 Faithfulness만
+`not_evaluated/final_context_missing`, `score=null`이다. Retrieval 결과나 청크 JSONL fallback은 없다.
+신규 `schema_version: "1.1"` Result는 공통 생성 규격에서 누락 본문 자체를 거부한다.
 
 추가 협의가 남은 항목은 Judge provider/model, 지표별 Prompt 본문과 버전, Answer Correctness의
 critical/supporting 가중치와 partial 배점, 자연어 보류 판별 정책, API 비용 상한, K01·K02 통계 검정
@@ -262,7 +269,8 @@ K01/K02는 `validate_generation_evaluator_pair()`로 Answer Correctness 정책·
 
 질문별 결과에는 선택 필드 `answer_correctness_policy`를 추가했다. 통합 Evaluator는 이 필드에 산식
 버전, 정책 버전, 정책 SHA-256을 항상 기록한다. 기존 `generation-evaluation-1.0` 결과와의 하위 호환을
-위해 필드를 Schema 필수 목록에는 넣지 않았으며, `generation.schema.json`은 변경하지 않았다.
+위해 필드를 Generation Evaluation Schema 필수 목록에는 넣지 않았다. 공통 `generation.schema.json`의
+v1.1 변경과는 별개의 평가 결과 호환 정책이다.
 ## 10. 파일 단위 Runner와 산출물 저장
 
 `src/experiments/generation_evaluation_runner.py`는 질문별 `GenerationEvaluator`를 파일 단위로
