@@ -1,4 +1,4 @@
-schema_version: generation-1.0
+schema_version: generation-1.1
 experiment_id: exp_generation_k01_v1
 status: prepared
 dataset:

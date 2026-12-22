@@ -101,15 +101,23 @@ def _git_commit() -> str | None:
         return None
 
 
-def build_generation_request(config: dict, prompt: dict, run_id: str) -> dict:
+def build_generation_request(
+    config: dict,
+    prompt: dict,
+    run_id: str,
+    *,
+    allow_empty_contexts: bool = False,
+) -> dict:
     validate_generation_payload("prompt", prompt)
     generation = config["generation"]
     if prompt["retrieval_run_id"] != config["retrieval"]["run_id"]:
         raise ContractError("Prompt retrieval_run_id does not match configuration")
     if generation["prompt_version"] and prompt["prompt_version"] != generation["prompt_version"]:
         raise ContractError("Prompt version does not match configuration")
-    # Zero contexts is allowed for standalone interface smoke tests only.
-    if len(prompt["contexts"]) not in (0, generation["context_top_k"]):
+    context_count = len(prompt["contexts"])
+    if context_count == 0 and not allow_empty_contexts:
+        raise ContractError("Empty contexts are allowed only for an explicit standalone Mock smoke test")
+    if context_count and context_count != generation["context_top_k"]:
         raise ContractError("Prompt must contain the configured number of contexts")
     ranks = [c["rank"] for c in prompt["contexts"]]
     ids = [c["chunk_id"] for c in prompt["contexts"]]
@@ -135,16 +143,24 @@ def run_generation(config: dict, prompts: list[dict], *, run_id: str | None = No
     expected_count = config["evaluation"]["expected_question_count"]
     if len(prompts) > expected_count:
         raise ContractError("Generation input count exceeds expected_question_count")
+    if live and not config["generation"]["model"]:
+        raise ContractError("generation.model must be set in YAML for live OpenAI requests")
     run_id = run_id or config["experiment_id"]
-    source_requests = [build_generation_request(config, prompt, run_id) for prompt in prompts]
+    source_requests = [
+        build_generation_request(
+            config,
+            prompt,
+            run_id,
+            allow_empty_contexts=not live,
+        )
+        for prompt in prompts
+    ]
     requests = source_requests[:limit] if limit is not None else source_requests
     if len({r["query_id"] for r in source_requests}) != len(source_requests):
         raise ContractError("Duplicate query_id in Generation run")
     if len({r["prompt_version"] for r in source_requests}) != 1:
         raise ContractError("A run must use a single prompt_version")
     if live:
-        if not config["generation"]["model"]:
-            raise ContractError("generation.model must be set in YAML for live OpenAI requests")
         load_api_key()
     client = client or (OpenAIClient() if live else MockClient())
     if live == client.is_mock:

@@ -2,14 +2,23 @@
 
 2026-12-15 기준, `feature/generation-openai` 브랜치에서 OpenAI Client·Generator·공통 규격·K01/K02 준비 설정·독립 실행 및 테스트를 구현했다. 생성 모델과 정식 Prompt는 미선정이다. 실제 API와 200문항 Generation 실험은 실행하지 않았다. 설정 상태는 `prepared`이며 본실험 완료를 의미하지 않는다.
 
+2026-12-22 변경으로 공통 계약을 v1.1로 올렸다. Context Builder Output, Prompt Builder Output,
+Generator Request, Generator Result의 모든 개별 Context는 비공백 `text`를 필수로 가진다. Prompt와
+Request는 저장된 최종 본문이 `messages`에 그대로 존재하는지 Python 교차 검증을 수행하고, Generator는
+Request Context를 Result에 깊은 복사하여 보존한다. 실제 API와 200문항 본실험은 실행하지 않았다.
+
+이번 변경 검증은 `.venv\Scripts\python.exe -m pytest tests -q` 기준 **411 passed (165.76초)**다.
+실제 OpenAI API 호출과 200문항 본실험은 없었다. Mock Client로 전달 `messages`, 절단 후 최종 Context,
+Request/Result 동일성, K01 Top-3·K02 Top-5, v1.1 Evaluator 연동 및 legacy v1.0 미평가 정책을 검증했다.
+
 ## 변경 파일과 역할
 
 | 구분 | 경로 | 역할 |
 | --- | --- | --- |
 | 신규 | `src/rag/llm_client.py` | 공식 OpenAI Responses SDK, Mock, 제한 재시도·timeout, 안전한 오류 변환 |
 | 수정 | `src/rag/generator.py` | 입력 검증, Client 호출, 답변·토큰·시간·상태·출처 반환 |
-| 신규 | `src/rag/generation_contracts.py` | Generation 스키마 검증, 기존 ContractError 재사용 |
-| 신규 | `schemas/generation.schema.json` | Context/Prompt/Generation 입출력 및 설정의 JSON Schema |
+| 수정 | `src/rag/generation_contracts.py` | v1.1 스키마, messages/최종 Context 본문 결합, Evaluator 전용 v1.0 호환 검증 |
+| 수정 | `schemas/generation.schema.json` | 모든 단계의 `contexts[].text` 필수화 및 v1.1 버전 |
 | 신규 | `src/experiments/generation_config.py` | Generation 전용 로딩·검증, 기존 공통 의미 검증 재사용, K01/K02 대조 |
 | 신규 | `src/experiments/generation_runner.py`, `run_generation.py` | 준비된 Prompt JSONL로 1~5문항 독립 실행, 결과·오류·요약·Manifest 저장 |
 | 신규 | `configs/experiments/exp_generation_k01_v1.yaml` | 동일 Top-5 검색에서 3개 전달하는 준비 설정 |
@@ -63,7 +72,7 @@ python -c "from src.experiments.generation_config import load_generation_config 
 
 모델별 선택 옵션은 contract 문서의 `options`/`supported_options` 설명대로 같은 값으로 조정한다. 모델 지원 여부를 확인하기 전에는 빈 옵션을 유지한다. 정식 실행 ID 배정 시 원격 브랜치·공용표·YAML·결과 폴더를 다시 확인하고 마지막 `_vN`만 증가시킨다.
 
-## 테스트 및 최종 검토
+## 2026-12-15 최초 구현 테스트 기록
 
 - 신규 Generation 테스트 72개 통과. 실제 API 요청 없이 공식 SDK와 `httpx.MockTransport`로 요청 직렬화, 실제 모델명/usage 추출, 미측정 토큰 null, 401/403/400 오류, 429/500의 최대 3회 시도, timeout 및 재시도 후 성공을 검증했다.
 - 빈 답변·미완료·명시적 refusal, 필수 입력 누락, 평가/비밀 필드 거부, 지원 미확인 옵션의 호출 전 거부, K01/K02 3/5개 검증, 중복 query_id, 경로 이탈 run_id, 결과 덮어쓰기 방지, 오류 산출물, 독립 CLI를 검증했다.
@@ -96,6 +105,17 @@ python -c "from src.experiments.generation_config import load_generation_config 
 | Evaluator | `(run_id, query_id)`로 결과와 별도 평가 정답 결합, 성공/오류/보류와 Mock 구분, 품질 지표 산출 |
 | Dashboard | generation_* 네 파일 읽기, 완료 상태 확인, 미평가 null·부분 실행·Mock 표시 |
 | Runner | 200개 입력 사전 검증, 실행 번호 등록, 중단/재개 정책, 평가·비교 CSV·공용표 연결 |
+
+Context/Prompt 담당 구현은 절단·정규화가 끝난 하나의 최종 Context 목록으로 `messages`와 `contexts`를
+동시에 만들어야 한다. 현재 `src/rag/context_builder.py`는 docstring만 있고 Prompt Builder 구현은 없어,
+이번 변경은 공통 인터페이스와 downstream 검증까지만 제공한다. 실제 Builder가 같은 최종 객체를
+재사용하는지, LLM에 전달하지 않은 청크를 제외하는지는 해당 구현과 통합 테스트가 추가되기 전까지
+완료로 간주할 수 없다.
+
+기존 `schema_version: "1.0"` Generation 결과는 Evaluator의 legacy 읽기 경로에서만 허용한다. Context
+본문이 없거나 유효하지 않으면 기존 정책대로 Faithfulness만
+`not_evaluated/final_context_missing`, `score=null`이며 Retrieval·청크 JSONL fallback은 없다. 신규
+Generator 결과는 `schema_version: "1.1"`이므로 누락 본문이 생성 계약을 통과할 수 없다.
 
 공통 JSON 예시와 함수 규격은 [generation_contract.md](generation_contract.md)를 각 담당자에게 공유하면 된다. 팀원에게 메시지나 파일을 전송하지는 않았다.
 

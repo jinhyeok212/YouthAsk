@@ -271,6 +271,19 @@ def test_all_metrics_are_evaluated_and_result_is_schema_valid() -> None:
     validate_evaluation_result(result)
 
 
+def test_v11_generation_result_integrates_with_faithfulness() -> None:
+    client = MockJudgeClient(_responses())
+    result = _evaluate(
+        _evaluator(client),
+        generation_result=_generation_result(schema_version="1.1"),
+    )
+
+    faithfulness = result["metrics"]["faithfulness"]
+    assert faithfulness["status"] == "evaluated"
+    assert faithfulness["score"] == 1.0
+    assert len(client.calls) == 3
+
+
 def test_all_metrics_can_be_not_evaluated_without_judge_calls() -> None:
     client = MockJudgeClient([])
     result = _evaluate(
@@ -379,6 +392,26 @@ def test_missing_context_skips_only_faithfulness() -> None:
     assert result["metrics"]["answer_correctness"]["status"] == "evaluated"
     assert result["metrics"]["faithfulness"]["status_reason"] == "final_context_missing"
     assert result["metrics"]["required_facts_recall"]["status"] == "evaluated"
+    assert len(client.calls) == 2
+
+
+@pytest.mark.parametrize("legacy_text", ["missing", None, "", "   "])
+def test_legacy_v1_context_body_missing_keeps_faithfulness_unevaluated(
+    legacy_text,
+) -> None:
+    generation = _generation_result()
+    if legacy_text == "missing":
+        generation["contexts"][0].pop("text")
+    else:
+        generation["contexts"][0]["text"] = legacy_text
+    client = MockJudgeClient(
+        [_raw(_answer_payload(), "judge-answer"), _raw(_fact_payload(), "judge-fact")]
+    )
+    result = _evaluate(_evaluator(client), generation_result=generation)
+    faithfulness = result["metrics"]["faithfulness"]
+    assert faithfulness["status"] == "not_evaluated"
+    assert faithfulness["status_reason"] == "final_context_missing"
+    assert faithfulness["score"] is None
     assert len(client.calls) == 2
 
 

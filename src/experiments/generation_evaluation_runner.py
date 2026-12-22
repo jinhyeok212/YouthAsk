@@ -43,7 +43,7 @@ from src.evaluation.judge_client import (
 )
 from src.evaluation.judge_prompts import ReferenceUnitSet, build_reference_unit_set
 from src.experiments.contracts import ContractError
-from src.rag.generation_contracts import validate_generation_result
+from src.rag.generation_contracts import validate_generation_result_for_evaluation
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -309,7 +309,7 @@ def _load_inputs(config: Mapping[str, Any]) -> dict[str, Any]:
     if len(questions) != config["expected_question_count"]:
         raise ContractError("Evaluation question count does not match expected_question_count")
     for row in generation.values():
-        validate_generation_result(row)
+        validate_generation_result_for_evaluation(row)
     identifiers = {
         (row["run_id"], row["experiment_id"], row["retrieval_run_id"])
         for row in generation.values()

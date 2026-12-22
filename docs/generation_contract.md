@@ -1,4 +1,4 @@
-# Generation 공통 규격 v1.0
+# Generation 공통 규격 v1.1
 
 현재 상태는 **개별 모듈 구현 및 K01·K02 설정 준비**다. 모델 선정, 실제 API 검증, Prompt 확정, 전체 Runner 통합과 200문항 품질 평가는 후속 작업이다. Provider는 OpenAI만 지원하며 Mock은 오프라인 테스트 대역이다.
 
@@ -60,9 +60,15 @@ def build_prompt(context_input: dict, *, prompt_version: str) -> dict:
     """prompt를 반환. 메시지와 실제 사용한 contexts를 함께 제공."""
 ```
 
+Context Builder와 Prompt Builder는 아직 구현되지 않았다. 담당 구현은 Retrieval Top-5에서 K01은 3개,
+K02는 5개를 선택한 뒤, 절단·정규화가 끝난 하나의 최종 Context 객체 목록에서 `messages`와
+`contexts`를 함께 만들어야 한다. 메시지용 본문과 저장용 본문을 별도 경로에서 다시 생성하거나,
+Generator 결과를 Retrieval 원문으로 사후 복원해서는 안 된다. 실제 LLM에 넣지 않은 청크도
+`contexts`에 포함해서는 안 된다.
+
 ## Prompt Builder → Generator
 
-Prompt Builder의 `prompt` 필드: `query_id`, `retrieval_run_id`, `messages`, `prompt_version`, `contexts`. Context의 `text`는 이 경계에서는 선택 항목이다. 본문을 메시지에 삽입한 뒤 출처 메타데이터만 넘겨도 된다. messages는 순서가 있는 `{role, content}` 배열이며 role은 system/developer/user/assistant, content는 비어 있지 않은 문자열이다. 도구 호출·멀티모달은 이번 규격 범위에서 제외한다.
+Prompt Builder의 `prompt` 필드: `query_id`, `retrieval_run_id`, `messages`, `prompt_version`, `contexts`. Context의 `text`는 이 경계에서도 필수이며 null, 빈 문자열, 공백 문자열을 허용하지 않는다. 이 값은 길이 제한·절단·정규화를 모두 마치고 실제 `messages`에 삽입한 최종 본문이다. Python 계약 검증은 각 `contexts[].text`가 `messages[].content`에 동일한 문자열로 존재하는지 확인한다. messages는 순서가 있는 `{role, content}` 배열이며 role은 system/developer/user/assistant, content는 비어 있지 않은 문자열이다. 도구 호출·멀티모달은 이번 규격 범위에서 제외한다.
 
 실제 제공하는 함수:
 
@@ -78,7 +84,7 @@ result = Generator(MockClient()).generate(request)
 # 모델·키 준비 후: Generator(OpenAIClient()).generate(request)
 ```
 
-`build_generation_request`는 원본 검색 실행 ID·프롬프트 버전 일치, 3/5개 개수, 중복 chunk_id, 순위를 검증한다. 독립 인터페이스 smoke에 한해 contexts가 빈 배열인 입력도 허용한다. 이는 K01·K02 근거 구성 검증을 대신하지 않는다.
+`build_generation_request`는 원본 검색 실행 ID·프롬프트 버전 일치, 3/5개 개수, 중복 chunk_id, 순위를 검증한다. 정식 입력은 빈 Context를 거부한다. 독립 Mock 인터페이스 smoke만 `allow_empty_contexts=True` 또는 Mock Runner 경로로 빈 배열을 명시적으로 허용하며, live 실행과 K01·K02 본실험에서는 허용하지 않는다. 이는 K01·K02 근거 구성 검증을 대신하지 않는다.
 
 `validate_generation_pair`는 두 실험의 ID가 서로 다르고, 전달 개수 외의 비교 조건이 같은지 검증한다.
 
@@ -112,7 +118,7 @@ Generator는 정책 프롬프트를 추가하거나 교체하지 않는다. `ref
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "run_id": "mock_generation_smoke_v1",
   "experiment_id": "exp_generation_k01_v1",
   "query_id": "mock_q001",
@@ -145,6 +151,22 @@ Generator는 정책 프롬프트를 추가하거나 교체하지 않는다. `ref
 | `error` | null | code/message/retryable | 통신·설정·빈 답변·미완료. 품질 0점과 구분 |
 
 `model`은 API 응답의 실제 모델명, `requested_model`은 YAML의 요청 모델명이다. usage는 API 값을 사용하고 미제공이면 null이다. 생성 시간은 재시도·대기를 포함한 Client 호출 전체이며 검색·Prompt 구성·평가 시간은 제외한다. 답변 도중 종료는 `incomplete_response`로 처리하고 불완전한 답변을 성공으로 평가하지 않는다. 모델이 자연어로 근거 부족을 답한 경우의 판정은 Prompt/Evaluator 담당자와 후속 조율한다.
+
+Generator는 검증된 Request의 `contexts`를 깊은 복사하여 Result에 그대로 보존한다. Client에는 같은
+Request의 `messages`를 전달하며, Retrieval 원본이나 청크 저장소를 다시 읽지 않는다. 따라서 Result의
+`contexts[].text`는 Faithfulness가 사용할 실제 최종 Context이고, 사후 복원된 원문이 아니다.
+
+## 버전 및 기존 산출물 호환
+
+`generation.schema.json`은 비호환 변경에 따라 v1.1로 올렸다. 신규 Result의 `schema_version`은 `1.1`,
+Generation YAML의 `schema_version`은 `generation-1.1`이다. v1.1의 Context Builder Output, Prompt
+Builder Output, Generator Request, Generator Result에서는 모든 개별 Context의 비공백 `text`가 필수다.
+
+기존 `schema_version: "1.0"` Result는 신규 생성 계약에는 사용할 수 없다. Generation Evaluator의
+전용 legacy 입력 경로에서만 읽을 수 있으며, 본문이 누락·null·빈 문자열·공백 문자열이면 Retrieval
+결과나 청크 JSONL로 보충하지 않고 Faithfulness를
+`not_evaluated/final_context_missing`, `score: null`로 기록한다. 신규 v1.1 Result에는 이 예외를
+적용하지 않는다.
 
 미완료 응답의 생성된 텍스트는 선택 필드 `partial_answer`에 진단용으로 보존한다. 이 경우 `answer`는 null, status는 error이며 Evaluator는 partial_answer를 정상 답변으로 평가하지 않는다. Provider가 잘못된 타입·음수 토큰·NaN 등의 응답을 반환하면 `invalid_response` 오류 행을 기록하고 다음 질문을 처리한다. 유효한 응답 메타데이터·토큰과 진단 가능한 답변은 보존하고 잘못된 값은 정상 데이터로 기록하지 않는다.
 
