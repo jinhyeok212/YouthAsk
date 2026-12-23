@@ -60,6 +60,22 @@ h3 { font-size: 1.03rem !important; font-weight: 700 !important; letter-spacing:
 .st-key-panel_takeaway { background: #f1eefb; border-color: #e4def6 !important; padding: 14px 20px; }
 .st-key-panel_takeaway [data-testid="stVerticalBlock"] { gap: .35rem; }
 .st-key-panel_takeaway [data-testid="stMarkdownContainer"] p { line-height: 1.75; color: #42445e; }
+.failure-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.failure-chip { background: #f4f2fc; color: #56516f; border-radius: 8px; padding: 7px 11px; font-size: .85rem; }
+.failure-chip strong { color: #6657be; margin-left: 6px; }
+.st-key-panel_diagnosis { background: #f5f2fc; border-color: #e5dff6 !important; }
+.diagnosis-label { color: #6657be; font-weight: 700; font-size: 1rem; }
+.diagnosis-label.runtime, .diagnosis-label.document_miss, .diagnosis-label.chunk_miss { color: #a35939; }
+.evidence-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow-y: auto; font-size: .9rem; line-height: 1.85; color: #38435a; padding: 12px 14px; background: #f7f8fc; border: 1px solid #eaedf5; border-radius: 9px; }
+.evidence-text mark { background: #fff0b3; color: #504323; border-radius: 3px; padding: 1px 0; }
+.fact-state { display: inline-block; border-radius: 6px; padding: 4px 9px; width: fit-content; font-size: .8rem; font-weight: 600; }
+.fact-state.supported { background: #e7f6f0; color: #28765f; }
+.fact-state.missing { background: #fff0e7; color: #9d512e; }
+.fact-state.unknown { background: #eff1f6; color: #626c84; }
+.generation-findings { padding: 12px 14px; border-left: 3px solid #d39b73; border-radius: 9px; background: #fff5eb; max-height: 240px; overflow-y: auto; }
+.generation-findings-title { font-size: .8rem; color: #875335; margin-bottom: 8px; }
+.generation-finding { font-size: .86rem; color: #65472f; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.generation-finding + .generation-finding { margin-top: 10px; }
 [class*="st-key-kpi_"] [data-testid="stVerticalBlock"] { gap: .7rem; }
 [class*="st-key-kpi_"] [data-testid="stMetricLabel"] { padding-right: 2rem; }
 [class*="st-key-kpi_"]::after {
@@ -76,6 +92,10 @@ h3 { font-size: 1.03rem !important; font-weight: 700 !important; letter-spacing:
   pointer-events: none;
 }
 .st-key-kpi_chunk { background: #7569d6; border-color: #7569d6 !important; box-shadow: 0 9px 24px rgba(117, 105, 214, .17); }
+.st-key-kpi_generation_answer_correctness { background: #7569d6; border-color: #7569d6 !important; }
+.st-key-kpi_generation_answer_correctness [data-testid="stMetricLabel"] p,
+.st-key-kpi_generation_answer_correctness [data-testid="stMetricValue"],
+.st-key-kpi_generation_answer_correctness [data-testid="stCaptionContainer"] { color: #fff !important; }
 .st-key-kpi_chunk [data-testid="stMetricLabel"] p,
 .st-key-kpi_chunk [data-testid="stMetricValue"] { color: #fff !important; }
 .st-key-kpi_chunk [data-testid="stCaptionContainer"] { color: #f0edff !important; }
@@ -109,6 +129,19 @@ h3 { font-size: 1.03rem !important; font-weight: 700 !important; letter-spacing:
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { font-size: .75rem; color: #81889d; }
 [data-testid="stSidebar"] hr { margin: 1rem 0; border-color: #edf0f7; }
 .st-key-workspace_page [role="radiogroup"] { gap: 6px; }
+.st-key-analysis_domain button { padding-inline: 8px !important; }
+.st-key-analysis_domain button p { font-size: .76rem !important; }
+.st-key-generation_page [role="radiogroup"] { gap: 6px; }
+.st-key-generation_page [role="radiogroup"]>div { width: 100%; }
+.st-key-generation_page [role="radiogroup"] label {
+  width: 100%; padding: 11px 10px !important; border-radius: 10px;
+  border-left: 3px solid transparent; box-sizing: border-box;
+}
+.st-key-generation_page [data-testid="stRadioOption"]>div>div:first-child { display: none; }
+.st-key-generation_page label p { font-size: .84rem; color: #7a8197; }
+.st-key-generation_page label:has(input:checked) { background: #eeecfa; border-left-color: var(--accent); }
+.st-key-generation_page label:has(input:checked) p { color: #6657be; font-weight: 700; }
+.st-key-generation_page label:hover { background: #f7f7fc; }
 .st-key-workspace_page [role="radiogroup"]>div { width: 100%; }
 .st-key-workspace_page [role="radiogroup"] label {
   padding: 11px 10px !important;

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -10,6 +11,9 @@ import json
 import math
 import os
 from pathlib import Path
+
+from dashboard.evidence import diagnose, load_evidence
+from dashboard.query_details import render_diagnosis, render_facts, render_gold, render_retrieved
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 KST = timezone(timedelta(hours=9))
@@ -31,6 +35,7 @@ class ResultData:
     incomplete_results: int | None = None
     query_rows: list[dict] = field(default_factory=list)
     retrieval_rows: list[dict] = field(default_factory=list)
+    folder: Path | None = None
 
     @property
     def mrr_label(self) -> str:
@@ -135,7 +140,7 @@ def load_results(folder: str | Path) -> ResultData:
     expected_status = "PARTIAL_SUCCESS" if failures else "SUCCESS"
     if manifest.get("status") != expected_status:
         raise ResultError("실험 상태와 검색 실행 오류 수가 일치하지 않습니다.")
-    data = ResultData(manifest, config, summary, sorted(ks))
+    data = ResultData(manifest, config, summary, sorted(ks), folder=folder.resolve())
     if not config:
         data.warnings.append("적용 설정 파일이 없어 일부 설정을 확인할 수 없습니다.")
     if any(key not in summary for key in metric_fields):
@@ -276,6 +281,7 @@ def go_to(page: str, query_filter: str | None = None) -> None:
     st.session_state["workspace_page"] = page
     if query_filter is not None:
         st.session_state["query_filter"] = query_filter
+        st.session_state["failure_filter"] = "전체"
 
 
 def primary_k(data: ResultData) -> int:
@@ -563,6 +569,19 @@ def render_overview(data: ResultData, smoke: bool) -> None:
             )
             st.caption(note)
 
+    if data.query_rows:
+        with st.container(border=True, key="panel_failure_summary"):
+            st.subheader("어디에서 놓쳤나요?")
+            counts = Counter(diagnose(row, k).label for row in data.query_rows)
+            chips = "".join(
+                f'<span class="failure-chip">{escape(label)} <strong>{count}개</strong></span>'
+                for label, count in counts.items()
+            )
+            st.markdown(f'<div class="failure-chips">{chips}</div>', unsafe_allow_html=True)
+            st.caption(
+                f"상위 {k}개 기준 · 낮은 순위도 검색 성공에 포함됩니다. 질문별 분석에서 정답·실제 검색 내용과 판정 근거를 확인하세요."
+            )
+
     left, right = st.columns([1.32, 1], gap="medium")
     with left.container(border=True, key="panel_quality"):
         panel_heading("검색 결과 수별 성공률", f"상위 {k}개 막대 강조 · 모든 평가 지점을 함께 비교")
@@ -658,6 +677,7 @@ def render_queries(data: ResultData, smoke: bool) -> None:
         return
     render_hit_control(data)
     k = primary_k(data)
+    evidence = load_evidence(data, data.folder or PROJECT_ROOT, PROJECT_ROOT)
     traces = {r["query_id"]: r for r in data.retrieval_rows}
     with st.container(border=True, key="panel_query_filters"):
         left, right = st.columns([1, 2])
@@ -667,21 +687,60 @@ def render_queries(data: ResultData, smoke: bool) -> None:
             key="query_filter",
         )
         search = right.text_input("질문 검색", placeholder="질문 내용 또는 ID로 검색")
+        labels = list(dict.fromkeys(diagnose(row, k).label for row in data.query_rows))
+        context_label = f"필수 사실 누락 · Context@{data.summary.get('context_k', '?')}"
+        failure_filter = st.selectbox(
+            "실패·확인 유형",
+            [
+                "전체",
+                *labels,
+                *([context_label] if type(data.summary.get("context_k")) is int else []),
+            ],
+            key="failure_filter",
+        )
         rows = [
             r
             for r in data.query_rows
             if (mode == "전체" or result_state(r, k) == mode)
             and (
+                failure_filter == "전체"
+                or diagnose(r, k).label == failure_filter
+                or (
+                    failure_filter == context_label
+                    and r.get("context_recall_status") == "evaluated"
+                    and isinstance(r.get("missing_fact_ids"), list)
+                    and bool(r["missing_fact_ids"])
+                )
+            )
+            and (
                 not search
                 or search.casefold()
                 in (
-                    r["query_id"] + " " + str(traces.get(r["query_id"], {}).get("query", ""))
+                    r["query_id"]
+                    + " "
+                    + str(traces.get(r["query_id"], {}).get("query", ""))
+                    + " "
+                    + str(evidence.questions.get(r["query_id"], {}).get("query", ""))
                 ).casefold()
             )
         ]
         st.caption(
             f"전체 {len(data.query_rows)}개 중 {len(rows)}개 표시 · 청크 Hit@{k} 기준 · MRR은 {data.mrr_label}"
         )
+        if evidence.warnings:
+            st.warning(
+                f"정답·원문 연결에서 {len(evidence.warnings)}건을 확인해야 합니다. 아래 연결 상태에서 원인을 확인할 수 있습니다."
+            )
+        with st.expander("정답·원문 연결 상태"):
+            if evidence.sources:
+                st.dataframe(pd.DataFrame(evidence.sources), hide_index=True, width="stretch")
+            else:
+                st.info("실험 설정에 정답·본문 파일 경로가 없어 연결하지 못했습니다.")
+            for warning in evidence.warnings:
+                st.warning(warning)
+            st.caption(
+                "실행에 기록된 원본 경로를 사용하며, 다른 PC의 경로는 저장소 내 같은 위치로 연결합니다. 기록된 SHA256이 다르면 정답·본문 표시를 보류합니다."
+            )
     if not rows:
         st.info("선택한 조건에 해당하는 질문이 없습니다.")
         return
@@ -699,8 +758,10 @@ def render_queries(data: ResultData, smoke: bool) -> None:
             pd.DataFrame(
                 [
                     {
-                        "질문": traces.get(r["query_id"], {}).get("query", "질문 원문 없음"),
+                        "질문": traces.get(r["query_id"], {}).get("query")
+                        or evidence.questions.get(r["query_id"], {}).get("query", "질문 원문 없음"),
                         "검색 결과": result_state(r, k),
+                        "실패·확인 유형": diagnose(r, k).label,
                         "검색 시간": format_duration(
                             r.get("retrieval_latency_ms"), not r.get("runtime_error")
                         ),
@@ -716,7 +777,9 @@ def render_queries(data: ResultData, smoke: bool) -> None:
             ),
             hide_index=True,
             width="stretch",
-            column_order=None if show_details else ["질문", "검색 결과", "검색 시간"],
+            column_order=(
+                None if show_details else ["질문", "검색 결과", "실패·확인 유형", "검색 시간"]
+            ),
             row_height=64,
             column_config={"질문": st.column_config.TextColumn(width="large")},
         )
@@ -726,19 +789,35 @@ def render_queries(data: ResultData, smoke: bool) -> None:
             )
     with st.container(border=True, key="panel_query_detail"):
         panel_heading(
-            "질문 하나를 자세히 보기", "저장된 실제 검색 순위와 반환된 문서·청크를 확인합니다."
+            "질문 하나를 자세히 보기", "정답 기준과 실제 검색 결과를 대조해 판정 이유를 확인합니다."
         )
         selected = st.selectbox(
             "확인할 질문",
             [r["query_id"] for r in rows],
-            format_func=lambda qid: traces.get(qid, {}).get("query") or qid,
+            format_func=lambda qid: traces.get(qid, {}).get("query")
+            or evidence.questions.get(qid, {}).get("query")
+            or qid,
         )
         row = next(r for r in rows if r["query_id"] == selected)
         trace = traces.get(selected, {})
-        st.write(trace.get("query", "질문 원문이 결과 파일에 없습니다."))
+        st.write(
+            trace.get("query")
+            or evidence.questions.get(selected, {}).get(
+                "query", "질문 원문이 결과 파일에 없습니다."
+            )
+        )
         st.caption(f"질문 ID: {selected}")
         if row.get("runtime_error"):
             st.error(str(row["runtime_error"]))
+    render_diagnosis(data, row, k)
+    results = trace.get("results", [])
+    left, right = st.columns(2, gap="medium")
+    with left:
+        render_gold(evidence, selected, results, k)
+    with right:
+        render_retrieved(evidence, selected, results, k)
+    render_facts(data, evidence, row)
+    with st.expander("검색 점수·전체 순위·ID 보기"):
         a, b, c = st.columns(3)
         a.metric(f"청크 Hit@{k}", hit_label(row.get(f"chunk_hit_at_{k}")))
         b.metric("청크 RR", format_score(row.get("chunk_mrr")))
@@ -746,7 +825,6 @@ def render_queries(data: ResultData, smoke: bool) -> None:
             "검색 시간",
             format_duration(row.get("retrieval_latency_ms"), not row.get("runtime_error")),
         )
-        results = trace.get("results")
         if results:
             result_rows = []
             for item in results:
@@ -765,7 +843,7 @@ def render_queries(data: ResultData, smoke: bool) -> None:
                 result_rows.append(record)
             st.dataframe(pd.DataFrame(result_rows), hide_index=True, width="stretch")
             st.caption(
-                "문서·청크 ID와 유사도는 검색 기록 그대로입니다. 청크 본문·정답 목록이 없으면 내용을 추정해 표시하지 않습니다."
+                "저장된 전체 검색 순위와 점수입니다. 정답 포함 여부는 선택한 상위 k개 기준으로 해석합니다."
             )
         elif selected not in traces:
             st.info(
@@ -784,11 +862,6 @@ def render(data: ResultData, smoke: bool) -> None:
     n = s["evaluation_query_count"]
     errors = s["retrieval_failure_count"]
     with st.sidebar:
-        st.markdown(
-            '<div class="brand"><span class="brand-dot"></span>YouthAsk</div>',
-            unsafe_allow_html=True,
-        )
-        st.caption("EXPERIMENT WORKSPACE")
         st.divider()
         st.radio("실험 분석", PAGES, key="workspace_page", label_visibility="collapsed")
         st.divider()
@@ -1041,9 +1114,37 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", default=os.environ.get("YOUTHASK_RESULTS_DIR"))
     parser.add_argument(
+        "--generation-results",
+        default=os.environ.get(
+            "YOUTHASK_GENERATION_RESULTS_DIR", str(PROJECT_ROOT / "dashboard/demo_data/generation")
+        ),
+    )
+    parser.add_argument("--view", choices=["retrieval", "generation"], default="retrieval")
+    parser.add_argument(
         "--smoke-test", action="store_true", default=os.environ.get("YOUTHASK_SMOKE_TEST") == "1"
     )
     args, _ = parser.parse_known_args()
+    with st.sidebar:
+        st.markdown(
+            '<div class="brand"><span class="brand-dot"></span>YouthAsk</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption("EXPERIMENT WORKSPACE")
+        domain = st.segmented_control(
+            "분석 대상",
+            ["Retrieval", "Generation"],
+            default="Generation" if args.view == "generation" else "Retrieval",
+            key="analysis_domain",
+            selection_mode="single",
+        )
+    if domain == "Generation":
+        from dashboard.generation_views import render_generation
+
+        folder = Path(args.generation_results).expanduser()
+        if not folder.is_absolute():
+            folder = PROJECT_ROOT / folder
+        render_generation(folder)
+        return
     if not args.results:
         st.info(
             "표시할 실험 결과를 지정해주세요. 실행할 때 --results 옵션으로 Runner 결과 폴더를 연결합니다."
