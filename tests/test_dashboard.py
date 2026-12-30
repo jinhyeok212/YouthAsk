@@ -398,11 +398,16 @@ def test_takeaway_precedes_scores_and_opens_error_questions(bundle, monkeypatch)
     assert app.selectbox[0].value == "실행 오류"
 
 
-def test_question_table_starts_with_three_columns_and_retains_details(bundle, monkeypatch):
+def test_question_table_starts_with_failure_type_and_retains_details(bundle, monkeypatch):
     app = run_app(monkeypatch, bundle)
     app.sidebar.radio[0].set_value("질문별 분석").run()
     assert not app.exception
-    assert list(app.dataframe[0].proto.column_order) == ["질문", "검색 결과", "검색 시간"]
+    assert list(app.dataframe[0].proto.column_order) == [
+        "질문",
+        "검색 결과",
+        "실패·확인 유형",
+        "검색 시간",
+    ]
     app.checkbox[0].check().run()
     assert not app.exception
     assert not list(app.dataframe[0].proto.column_order)
@@ -431,3 +436,284 @@ def test_takeaway_uses_counts_and_never_guesses_from_percentages():
     assert "기록이 필요" in message
     assert "7개" not in message
     assert target == "전체"
+
+
+@pytest.fixture
+def gold_bundle(bundle):
+    import hashlib
+
+    inputs = bundle / "inputs"
+    inputs.mkdir()
+    questions = [
+        {
+            "query_id": "q1",
+            "query": "지원 대상은 누구인가요?",
+            "reference_answer": "청년 지원 대상입니다.",
+            "ground_truth_document_ids": ["d1"],
+            "human_review_note": "정책 원문 지원 대상과 대조",
+        },
+        {
+            "query_id": "q2",
+            "query": "어떻게 신청하나요?",
+            "reference_answer": "온라인 신청",
+            "ground_truth_document_ids": ["d2"],
+        },
+    ]
+    chunks = [
+        {
+            "chunk_id": f"c{i}",
+            "document_id": "d1" if i <= 3 else "d9",
+            "chunking_version": "test_chunks",
+            "text": "청년 지원 대상입니다." if i == 3 else "다른 신청 안내",
+        }
+        for i in range(1, 6)
+    ]
+    resources = {
+        "questions_path": ("questions.jsonl", questions),
+        "document_qrels_path": (
+            "qrels.jsonl",
+            [
+                {"query_id": "q1", "document_id": "d1", "relevance": 1},
+                {"query_id": "q2", "document_id": "d2", "relevance": 1},
+            ],
+        ),
+        "chunk_qrels_path": (
+            "qrels_chunk.jsonl",
+            [
+                {
+                    "query_id": "q1",
+                    "chunk_id": "c3",
+                    "document_id": "d1",
+                    "chunking_version": "test_chunks",
+                    "evidence_text": "청년 지원 대상입니다.",
+                },
+                {
+                    "query_id": "q2",
+                    "chunk_id": "c6",
+                    "document_id": "d2",
+                    "chunking_version": "test_chunks",
+                },
+            ],
+        ),
+        "chunk_path": ("chunks.jsonl", chunks),
+        "document_path": (
+            "documents.jsonl",
+            [
+                {"document_id": did, "title": title}
+                for did, title in [
+                    ("d1", "청년 지원 정책"),
+                    ("d2", "신청 정책"),
+                    ("d9", "다른 정책"),
+                ]
+            ],
+        ),
+        "required_facts_path": (
+            "facts.jsonl",
+            [
+                {
+                    "query_id": "q1",
+                    "fact_id": "f1",
+                    "fact_text": "청년 지원 대상",
+                    "review_status": "approved",
+                    "source_evidence": [{"quote": "청년 지원 대상입니다.", "document_id": "d1"}],
+                },
+                {
+                    "query_id": "q1",
+                    "fact_id": "f2",
+                    "fact_text": "소득 조건",
+                    "review_status": "approved",
+                    "source_evidence": [],
+                },
+            ],
+        ),
+    }
+    config = json.loads((bundle / "resolved_config.json").read_text())
+    manifest = json.loads((bundle / "experiment_manifest.json").read_text())
+    config["chunking"]["version"] = "test_chunks"
+    proof = {}
+    for name, (filename, rows) in resources.items():
+        write_rows(inputs, filename, rows)
+        path = str(inputs / filename)
+        proof[name] = {"path": path, "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+        if name in {"document_path", "chunk_path"}:
+            config["dataset" if name == "document_path" else "chunking"][name] = path
+        elif name == "required_facts_path":
+            config["evaluation"]["context_metrics"] = {"required_facts_path": path}
+        else:
+            config["evaluation"][name] = path
+    manifest["evaluation"]["context_metrics"] = {"inputs": proof}
+    write_json(bundle, "resolved_config.json", config)
+    write_json(bundle, "experiment_manifest.json", manifest)
+    traces = [
+        {
+            "query_id": "q1",
+            "query": questions[0]["query"],
+            "results": [
+                {"rank": i, "chunk_id": f"c{i}", "document_id": "d1" if i <= 3 else "d9"}
+                for i in range(1, 6)
+            ],
+        },
+        {"query_id": "q2", "query": questions[1]["query"], "results": [], "error": "test error"},
+    ]
+    write_rows(bundle, "retrieval_results.jsonl", traces)
+    rows = [
+        json.loads(line) for line in (bundle / "metrics_by_query.jsonl").read_text().splitlines()
+    ]
+    rows[0].update(
+        {
+            "context_recall_status": "evaluated",
+            "required_fact_ids": ["f1", "f2"],
+            "supported_fact_ids": ["f1"],
+            "missing_fact_ids": ["f2"],
+        }
+    )
+    write_rows(bundle, "metrics_by_query.jsonl", rows)
+    summary = json.loads((bundle / "metrics_summary.json").read_text())
+    summary["context_k"] = 5
+    write_json(bundle, "metrics_summary.json", summary)
+    return bundle
+
+
+def test_evidence_joins_reference_gold_quotes_and_saved_fact_coverage(gold_bundle):
+    from dashboard.evidence import fact_states, load_evidence
+
+    data = load_results(gold_bundle)
+    evidence = load_evidence(data, gold_bundle, ROOT)
+    assert not evidence.warnings
+    assert evidence.questions["q1"]["reference_answer"] == "청년 지원 대상입니다."
+    assert evidence.document_gold["q1"] == {"d1"}
+    assert evidence.chunk_gold["q1"] == {"c3"}
+    assert evidence.chunks["c3"]["text"] == "청년 지원 대상입니다."
+    assert [r["state"] for r in fact_states(data.query_rows[0], evidence.facts["q1"])] == [
+        "포함",
+        "누락",
+    ]
+
+
+def test_changed_gold_hash_is_not_presented_as_experiment_truth(gold_bundle):
+    from dashboard.evidence import load_evidence
+
+    path = gold_bundle / "inputs/qrels_chunk.jsonl"
+    path.write_bytes(path.read_bytes() + b"\n")
+    evidence = load_evidence(load_results(gold_bundle), gold_bundle, ROOT)
+    assert not evidence.chunk_gold
+    assert evidence.document_gold["q1"] == {"d1"}
+    assert any("SHA256" in warning for warning in evidence.warnings)
+
+
+def test_only_line_ending_changes_can_match_a_recorded_source_hash(gold_bundle):
+    from dashboard.evidence import load_evidence
+
+    path = gold_bundle / "inputs/qrels_chunk.jsonl"
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    evidence = load_evidence(load_results(gold_bundle), gold_bundle, ROOT)
+    assert evidence.chunk_gold["q1"] == {"c3"}
+    assert any("LF/CRLF" in source["확인"] for source in evidence.sources)
+
+
+def test_gold_rank_conflict_is_quarantined_without_altering_scores(gold_bundle):
+    from dashboard.evidence import load_evidence
+
+    data = load_results(gold_bundle)
+    data.query_rows[0]["chunk_first_relevant_rank"] = 1
+    evidence = load_evidence(data, gold_bundle, ROOT)
+    assert "q1" not in evidence.chunk_gold
+    assert data.summary["chunk_mrr"] == 1 / 6
+    assert any("정답 순위" in warning for warning in evidence.warnings)
+
+
+def test_unevaluated_or_inconsistent_fact_coverage_is_never_a_miss():
+    from dashboard.evidence import fact_states
+
+    facts = {"f1": {"fact_text": "확인 중"}}
+    row = {
+        "context_recall_status": "unevaluated",
+        "required_fact_ids": ["f1"],
+        "supported_fact_ids": [],
+        "missing_fact_ids": ["f1"],
+    }
+    assert fact_states(row, facts)[0]["state"] == "미평가·확인 필요"
+    row.update({"context_recall_status": "evaluated", "supported_fact_ids": ["f1"]})
+    assert fact_states(row, facts)[0]["state"] == "미평가·확인 필요"
+
+
+@pytest.mark.parametrize(
+    "changes,k,code",
+    [
+        ({"runtime_error": "error"}, 5, "runtime"),
+        ({"document_hit_at_5": 0, "chunk_hit_at_5": 0}, 5, "document_miss"),
+        ({"document_hit_at_1": 1, "chunk_hit_at_1": 0}, 1, "chunk_miss"),
+        (
+            {"document_hit_at_5": 1, "chunk_hit_at_5": 1, "chunk_first_relevant_rank": 4},
+            5,
+            "low_rank",
+        ),
+        (
+            {"document_hit_at_5": 1, "chunk_hit_at_5": 1, "chunk_first_relevant_rank": 2},
+            5,
+            "success",
+        ),
+        ({"document_hit_at_5": 0, "chunk_hit_at_5": 1}, 5, "unknown"),
+    ],
+)
+def test_diagnosis_describes_observed_results_only(changes, k, code):
+    from dashboard.evidence import diagnose
+
+    assert diagnose(changes, k).code == code
+
+
+def test_highlighting_escapes_supplied_html_and_only_matches_literal_quotes():
+    from dashboard.evidence import highlighted
+
+    text = "<script>alert(1)</script> 청년 지원"
+    result = highlighted(text, ["청년", "없는 내용"])
+    assert "<script>" not in result
+    assert "&lt;script&gt;" in result
+    assert "<mark>청년</mark>" in result
+    assert "없는 내용" not in result
+
+
+def test_foreign_pc_paths_keep_the_exact_repository_suffix(tmp_path):
+    from dashboard.evidence import resolve_source
+
+    path = tmp_path / "data/evaluation/reviewed/questions.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text("", encoding="utf-8")
+    assert (
+        resolve_source(
+            r"D:\other\YouthAsk\data\evaluation\reviewed\questions.jsonl",
+            tmp_path / "run",
+            tmp_path,
+        )
+        == path.resolve()
+    )
+    assert (
+        resolve_source(
+            r"D:\other\YouthAsk\data\evaluation\different\questions.jsonl",
+            tmp_path / "run",
+            tmp_path,
+        )
+        is None
+    )
+
+
+def test_question_analysis_explains_gold_retrieval_and_missing_fact(gold_bundle, monkeypatch):
+    app = run_app(monkeypatch, gold_bundle)
+    app.sidebar.radio[0].set_value("질문별 분석").run()
+    assert not app.exception
+    text = " ".join(item.value for item in app.markdown)
+    assert "청년 지원 대상입니다." in text
+    assert "청년 지원 정책" in text
+    assert "소득 조건" in text
+    assert "누락" in text
+    assert "정답 근거 검색 성공" in text
+    assert "실제로 검색된 내용" in [s.value for s in app.subheader]
+    app.selectbox(key="failure_filter").set_value("필수 사실 누락 · Context@5").run()
+    assert not app.exception
+    tables = [frame.value for frame in app.dataframe if "질문 ID" in frame.value.columns]
+    assert tables[0]["질문 ID"].tolist() == ["q1"]
+    app.session_state["hit_k"] = 1
+    app.run()
+    assert not app.exception
+    assert "정책은 찾았지만 근거 미검색" in " ".join(item.value for item in app.markdown)
+    assert any("Context Recall@5" in item.value for item in app.caption)

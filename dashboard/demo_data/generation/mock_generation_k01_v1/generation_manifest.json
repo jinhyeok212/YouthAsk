@@ -1,0 +1,22 @@
+{
+  "schema_version": "generation_dashboard_draft_v1",
+  "schema_status": "draft",
+  "experiment_id": "mock_generation_k01_v1",
+  "condition_id": "K01",
+  "data_kind": "mock",
+  "description": "대시보드 개발용 가상 정책·답변·점수·시간·토큰. 실제 모델 성능이 아닙니다.",
+  "query_count": 10,
+  "retrieval_max_k": 5,
+  "context_count": 3,
+  "comparison": {
+    "question_set_id": "mock_questions_v1",
+    "retrieval_snapshot_id": "mock_top5_v1",
+    "embedding_model": "mock-embedding",
+    "llm_model": "mock-llm",
+    "prompt_version": "mock_prompt_v1",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_output_tokens": 512,
+    "evaluator_version": "mock_evaluation_v1"
+  }
+}
